@@ -430,7 +430,7 @@ int main() {
           trackParametersEstimatorCfg);
 
   // Initial pars
-  Acts::Vector3 initialAlignmentPars(
+  Acts::Vector4 initialAlignmentPars(
       getEntryDouble("E320MinuitGlobalAlignmentFunction",
                      "initialAlignmentParsY") *
           1_mm,
@@ -438,9 +438,12 @@ int main() {
                      "initialAlignmentParsZ") *
           1_mm,
       getEntryDouble("E320MinuitGlobalAlignmentFunction",
-                     "initialAlignmentParsTheta") *
+                     "initialAlignmentParsThetaZ") *
+          1_mrad,
+      getEntryDouble("E320MinuitGlobalAlignmentFunction",
+                     "initialAlignmentParsThetaY") *
           1_mrad);
-  Acts::Vector3 initialAlignmentParSteps(
+  Acts::Vector4 initialAlignmentParSteps(
       getEntryDouble("E320MinuitGlobalAlignmentFunction",
                      "initialAlignmentParStepsY") *
           1_mm,
@@ -448,9 +451,12 @@ int main() {
                      "initialAlignmentParStepsZ") *
           1_mm,
       getEntryDouble("E320MinuitGlobalAlignmentFunction",
-                     "initialAlignmentParStepsTheta") *
+                     "initialAlignmentParStepsThetaZ") *
+          1_mrad,
+      getEntryDouble("E320MinuitGlobalAlignmentFunction",
+                     "initialAlignmentParStepsThetaY") *
           1_mrad);
-  Acts::Vector3 alignmentParLowBounds(
+  Acts::Vector4 alignmentParLowBounds(
       getEntryDouble("E320MinuitGlobalAlignmentFunction",
                      "alignmentParLowBoundsY") *
           1_mm,
@@ -458,9 +464,12 @@ int main() {
                      "alignmentParLowBoundsZ") *
           1_mm,
       getEntryDouble("E320MinuitGlobalAlignmentFunction",
-                     "alignmentParLowBoundsTheta") *
+                     "alignmentParLowBoundsThetaZ") *
+          1_mrad,
+      getEntryDouble("E320MinuitGlobalAlignmentFunction",
+                     "alignmentParLowBoundsThetaY") *
           1_mrad);
-  Acts::Vector3 alignmentParHighBounds(
+  Acts::Vector4 alignmentParHighBounds(
       getEntryDouble("E320MinuitGlobalAlignmentFunction",
                      "alignmentParHighBoundsY") *
           1_mm,
@@ -468,7 +477,10 @@ int main() {
                      "alignmentParHighBoundsZ") *
           1_mm,
       getEntryDouble("E320MinuitGlobalAlignmentFunction",
-                     "alignmentParHighBoundsTheta") *
+                     "alignmentParHighBoundsThetaZ") *
+          1_mrad,
+      getEntryDouble("E320MinuitGlobalAlignmentFunction",
+                     "alignmentParHighBoundsThetaY") *
           1_mrad);
 
   // Alignment function

@@ -68,15 +68,17 @@ operator()(const std::vector<double>& pars) const {
 
   double dy = pars.at(0);
   double dz = pars.at(1);
-  double dTheta = pars.at(2);
+  double dThetaZ = pars.at(2);
+  double dThetaY = pars.at(3);
 
   ACTS_INFO("-----------------------------------------");
   ACTS_INFO("dy = " << dy);
   ACTS_INFO("dz = " << dz);
-  ACTS_INFO("dTheta = " << dTheta);
+  ACTS_INFO("dThetaZ = " << dThetaZ);
+  ACTS_INFO("dThetaY = " << dThetaY);
 
   Acts::Vector3 deltaTranslation(0, dy, dz);
-  Acts::Vector3 deltaAngles(0, 0, dTheta);
+  Acts::Vector3 deltaAngles(0, dThetaY, dThetaZ);
 
   // Update alignment parameters
   for (const auto* element : m_opt.functionCfg.alignedDetElements) {
@@ -313,8 +315,8 @@ E320::E320MinuitGlobalAlignmentFunction::operator()(
   MinuitAlignmentFunctionImpl alignmentFunction(alignmentFunctionCfg, m_level);
 
   // Evaluate the FCN to get the initial state
-  alignmentFunction(
-      {m_cfg.initialPars(0), m_cfg.initialPars(1), m_cfg.initialPars(2)});
+  alignmentFunction({m_cfg.initialPars(0), m_cfg.initialPars(1),
+                     m_cfg.initialPars(2), m_cfg.initialPars(3)});
   const auto& state = alignmentFunction.state();
   double initialChi2 = state.chi2;
   std::size_t measurementDim = state.measurementDim;
@@ -325,9 +327,12 @@ E320::E320MinuitGlobalAlignmentFunction::operator()(
                m_cfg.parLowBounds(0), m_cfg.parHighBounds(0));
   userPars.Add("deltaGlobalZ", m_cfg.initialPars(1), m_cfg.initialParSteps(1),
                m_cfg.parLowBounds(1), m_cfg.parHighBounds(1));
-  userPars.Add("deltaGlobalTheta", m_cfg.initialPars(2),
+  userPars.Add("deltaGlobalThetaZ", m_cfg.initialPars(2),
                m_cfg.initialParSteps(2), m_cfg.parLowBounds(2),
                m_cfg.parHighBounds(2));
+  userPars.Add("deltaGlobalThetaY", m_cfg.initialPars(3),
+               m_cfg.initialParSteps(3), m_cfg.parLowBounds(3),
+               m_cfg.parHighBounds(3));
 
   // Create MIGRAD minimizer
   ROOT::Minuit2::MnMigrad migrad(alignmentFunction, userPars);

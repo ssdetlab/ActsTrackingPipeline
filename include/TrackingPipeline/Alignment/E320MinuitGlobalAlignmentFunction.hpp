@@ -14,7 +14,7 @@ namespace E320 {
 /// @brief e320-specific alignment function performing global Minuit-based optimization
 ///
 /// Function passed to the alignment algorithm performing transverse shift
-/// and rotation about the COM horizontal axis alignment search using
+/// and rotations about the COM z and y axes alignment search using
 /// MINUIT chi2 minimization. The chi2 is the sum of the KF filtered chi2 of
 /// the tracks and the focusing energy constraint
 class E320MinuitGlobalAlignmentFunction : public AlignmentFunction {
@@ -42,7 +42,7 @@ class E320MinuitGlobalAlignmentFunction : public AlignmentFunction {
     std::size_t nKFIterations;
     /// Track parameters estimator
     std::shared_ptr<ITrackParametersEstimator> trackParametersEstimator;
-    /// Initial parameters in global coordinates [dy, dz, dtheta]
+    /// Initial parameters in global coordinates [dy, dz, dthetaZ, dthetaY]
     Acts::ActsDynamicVector initialPars;
     /// Initial parameters' steps
     Acts::ActsDynamicVector initialParSteps;
