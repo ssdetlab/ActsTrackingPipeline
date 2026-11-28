@@ -508,6 +508,8 @@ int main() {
                    "freeAlignmentParThetaZ"),
       getEntryBool("E320MinuitGlobalAlignmentFunction",
                    "freeAlignmentParThetaY")};
+  alignmentFunctionCfg.minuitPrecision =
+      getEntryDouble("E320MinuitGlobalAlignmentFunction", "minuitPrecision");
   alignmentFunctionCfg.upLevel =
       getEntryDouble("E320MinuitGlobalAlignmentFunction", "upLevel");
 

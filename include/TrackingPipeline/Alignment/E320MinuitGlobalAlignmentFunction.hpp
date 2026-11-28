@@ -55,6 +55,9 @@ class E320MinuitGlobalAlignmentFunction : public AlignmentFunction {
     /// Flags marking the free parameters [dy, dz, dthetaZ, dthetaY],
     /// the parameters that are not free are fixed at their initial values
     std::array<bool, 4> freePars;
+    /// Relative precision of the FCN passed to MINUIT. MINUIT keeps its
+    /// default (machine precision) if non-positive
+    double minuitPrecision;
     /// Up level of the FNC
     double upLevel;
   };
