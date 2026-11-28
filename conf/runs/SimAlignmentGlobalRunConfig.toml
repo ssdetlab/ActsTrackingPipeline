@@ -146,6 +146,12 @@ maxChi2 = 1e9
 propDirection = 1
 
 [E320MinuitGlobalAlignmentFunction]
+# Free (true) or fixed at the initial value (false) parameters
+freeAlignmentParY = true
+freeAlignmentParZ = true
+freeAlignmentParThetaZ = true
+freeAlignmentParThetaY = true
+
 # Initial Y parameter value [mm]
 initialAlignmentParsY = 0
 # Initial Y parameter step size [mm]

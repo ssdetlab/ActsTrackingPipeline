@@ -501,6 +501,13 @@ int main() {
   alignmentFunctionCfg.initialParSteps = initialAlignmentParSteps;
   alignmentFunctionCfg.parLowBounds = alignmentParLowBounds;
   alignmentFunctionCfg.parHighBounds = alignmentParHighBounds;
+  alignmentFunctionCfg.freePars = {
+      getEntryBool("E320MinuitGlobalAlignmentFunction", "freeAlignmentParY"),
+      getEntryBool("E320MinuitGlobalAlignmentFunction", "freeAlignmentParZ"),
+      getEntryBool("E320MinuitGlobalAlignmentFunction",
+                   "freeAlignmentParThetaZ"),
+      getEntryBool("E320MinuitGlobalAlignmentFunction",
+                   "freeAlignmentParThetaY")};
   alignmentFunctionCfg.upLevel =
       getEntryDouble("E320MinuitGlobalAlignmentFunction", "upLevel");
 

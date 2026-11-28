@@ -334,6 +334,13 @@ E320::E320MinuitGlobalAlignmentFunction::operator()(
                m_cfg.initialParSteps(3), m_cfg.parLowBounds(3),
                m_cfg.parHighBounds(3));
 
+  // Fix the parameters that are not free at their initial values
+  for (std::size_t i = 0; i < m_cfg.freePars.size(); i++) {
+    if (!m_cfg.freePars.at(i)) {
+      userPars.Fix(i);
+    }
+  }
+
   // Create MIGRAD minimizer
   ROOT::Minuit2::MnMigrad migrad(alignmentFunction, userPars);
   // Minimize
@@ -384,7 +391,8 @@ E320::E320MinuitGlobalAlignmentFunction::operator()(
   alignmentResult.deltaChi2 = initialChi2 - finalChi2;
   alignmentResult.chi2 = finalChi2;
   alignmentResult.measurementDim = measurementDim;
-  alignmentResult.alignmentDof = userPars.Parameters().size();
+  // The covariance is defined for the free parameters only
+  alignmentResult.alignmentDof = userPars.VariableParameters();
   alignmentResult.numTracks = initialParameters.size();
   alignmentResult.updatedInitialTrackStates = trackParameters;
 

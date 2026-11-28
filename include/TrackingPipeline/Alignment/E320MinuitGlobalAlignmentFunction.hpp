@@ -2,6 +2,8 @@
 
 #include "Acts/Definitions/Algebra.hpp"
 
+#include <array>
+
 #include "Minuit2/FCNBase.h"
 #include "Minuit2/MnMigrad.h"
 #include "TrackingPipeline/Alignment/AlignmentFunction.hpp"
@@ -50,6 +52,9 @@ class E320MinuitGlobalAlignmentFunction : public AlignmentFunction {
     Acts::ActsDynamicVector parLowBounds;
     /// Parameters' high bounds
     Acts::ActsDynamicVector parHighBounds;
+    /// Flags marking the free parameters [dy, dz, dthetaZ, dthetaY],
+    /// the parameters that are not free are fixed at their initial values
+    std::array<bool, 4> freePars;
     /// Up level of the FNC
     double upLevel;
   };
