@@ -341,6 +341,11 @@ E320::E320MinuitGlobalAlignmentFunction::operator()(
     }
   }
 
+  // Set the relative FCN precision
+  if (m_cfg.minuitPrecision > 0) {
+    userPars.SetPrecision(m_cfg.minuitPrecision);
+  }
+
   // Create MIGRAD minimizer
   ROOT::Minuit2::MnMigrad migrad(alignmentFunction, userPars);
   // Minimize

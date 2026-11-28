@@ -152,6 +152,10 @@ freeAlignmentParZ = true
 freeAlignmentParThetaZ = true
 freeAlignmentParThetaY = true
 
+# Relative precision of the FCN passed to MINUIT
+# (non-positive keeps the MINUIT default, the machine precision)
+minuitPrecision = 0
+
 # Initial Y parameter value [mm]
 initialAlignmentParsY = 0
 # Initial Y parameter step size [mm]
