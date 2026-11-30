@@ -401,11 +401,11 @@ int main() {
 
   // Covariance prior
   Acts::BoundVector trackOriginStdDevPrior;
-  trackOriginStdDevPrior[Acts::eBoundLoc0] = 100_mm;
-  trackOriginStdDevPrior[Acts::eBoundLoc1] = 100_mm;
-  trackOriginStdDevPrior[Acts::eBoundPhi] = 10_degree;
-  trackOriginStdDevPrior[Acts::eBoundTheta] = 10_degree;
-  trackOriginStdDevPrior[Acts::eBoundQOverP] = 1 / 0.01_GeV;
+  trackOriginStdDevPrior[Acts::eBoundLoc0] = 10_mm;
+  trackOriginStdDevPrior[Acts::eBoundLoc1] = 10_mm;
+  trackOriginStdDevPrior[Acts::eBoundPhi] = 1_rad;
+  trackOriginStdDevPrior[Acts::eBoundTheta] = 1_rad;
+  trackOriginStdDevPrior[Acts::eBoundQOverP] = 1_e / 1_GeV;
   trackOriginStdDevPrior[Acts::eBoundTime] = 1_fs;
   Acts::BoundMatrix trackOriginCov =
       trackOriginStdDevPrior.cwiseProduct(trackOriginStdDevPrior).asDiagonal();
@@ -581,7 +581,7 @@ int main() {
   Navigator kfNavigator(cfg,
                         Acts::getDefaultLogger("DetectorNavigator", logLevel));
 
-  FieldGradientEigenStepper kfStepper(std::move(field));
+  Stepper kfStepper(std::move(field));
   auto kfPropagator =
       Propagator(std::move(kfStepper), std::move(kfNavigator),
                  Acts::getDefaultLogger("Propagator", logLevel));

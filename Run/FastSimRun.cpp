@@ -316,9 +316,9 @@ int main() {
   cptNavCfg.resolveMaterial = true;
   cptNavCfg.resolveSensitive = true;
 
-  Acts::Experimental::DetectorNavigator measCreatorNavigator(
+  Navigator measCreatorNavigator(
       cptNavCfg, Acts::getDefaultLogger("DetectorNavigator", logLevel));
-  FieldGradientEigenStepper measCreatorStepper(field);
+  Stepper measCreatorStepper(field);
 
   Propagator measCreatorPropagator(std::move(measCreatorStepper),
                                    std::move(measCreatorNavigator));

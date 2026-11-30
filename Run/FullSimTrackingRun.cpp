@@ -12,6 +12,7 @@
 #include "Acts/TrackFitting/GainMatrixUpdater.hpp"
 #include "Acts/TrackFitting/KalmanFitter.hpp"
 #include "Acts/Utilities/Logger.hpp"
+#include <Acts/Propagator/EigenStepper.hpp>
 
 #include <cmath>
 #include <filesystem>
@@ -500,7 +501,7 @@ int main() {
   Navigator kfNavigator(cfg,
                         Acts::getDefaultLogger("DetectorNavigator", logLevel));
 
-  FieldGradientEigenStepper kfStepper(std::move(field));
+  Stepper kfStepper(std::move(field));
   auto kfPropagator =
       Propagator(std::move(kfStepper), std::move(kfNavigator),
                  Acts::getDefaultLogger("Propagator", logLevel));

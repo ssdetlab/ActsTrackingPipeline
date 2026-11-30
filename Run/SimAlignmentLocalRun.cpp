@@ -538,7 +538,7 @@ int main() {
   Navigator kfNavigator(cfg,
                         Acts::getDefaultLogger("DetectorNavigator", logLevel));
 
-  FieldGradientEigenStepper kfStepper(std::move(field));
+  Stepper kfStepper(std::move(field));
   auto kfPropagator =
       Propagator(std::move(kfStepper), std::move(kfNavigator),
                  Acts::getDefaultLogger("Propagator", logLevel));

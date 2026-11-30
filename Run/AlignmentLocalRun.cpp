@@ -22,7 +22,6 @@
 #include "TrackingPipeline/Alignment/ActsAlignmentFunction.hpp"
 #include "TrackingPipeline/Alignment/AlignmentContext.hpp"
 #include "TrackingPipeline/Alignment/E320AlignmentAlgorithm.hpp"
-#include "TrackingPipeline/Alignment/E320MinuitLocalAlignmentFunction.hpp"
 #include "TrackingPipeline/Alignment/LocalAlignmentParametersSolverSVD.hpp"
 #include "TrackingPipeline/Alignment/LocalAlignmentTransformUpdater.hpp"
 #include "TrackingPipeline/Alignment/detail/AlignmentStoreBuilders.hpp"
@@ -34,7 +33,6 @@
 #include "TrackingPipeline/Geometry/GeometryContextDecorator.hpp"
 #include "TrackingPipeline/Infrastructure/Sequencer.hpp"
 #include "TrackingPipeline/Infrastructure/TypeDefinitions.hpp"
-#include "TrackingPipeline/Io/AlignmentParametersProvider.hpp"
 #include "TrackingPipeline/Io/AlignmentParametersWriter.hpp"
 #include "TrackingPipeline/Io/E320RootTrackReader.hpp"
 #include "TrackingPipeline/Io/E320RootTrackWriter.hpp"
@@ -636,7 +634,7 @@ int main() {
   Navigator kfNavigator(navigatorCfg,
                         Acts::getDefaultLogger("DetectorNavigator", logLevel));
 
-  FieldGradientEigenStepper kfStepper(std::move(field));
+  Stepper kfStepper(std::move(field));
   auto kfPropagator =
       Propagator(std::move(kfStepper), std::move(kfNavigator),
                  Acts::getDefaultLogger("Propagator", logLevel));
