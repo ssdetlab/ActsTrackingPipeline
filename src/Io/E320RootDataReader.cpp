@@ -260,6 +260,10 @@ ProcessCode E320::E320RootDataReader::read(const AlgorithmContext& ctx) {
       return ProcessCode::SUCCESS;
     }
 
+    if (m_orbitReferenceSurfaceGeoId.sensitive() < m_cfg.minGeoId ||
+        m_orbitReferenceSurfaceGeoId.sensitive() > m_cfg.maxGeoId) {
+      continue;
+    }
     // Include the orbit measurement
     const auto* orbitRefSurface =
         m_cfg.surfaceMap.at(m_orbitReferenceSurfaceGeoId);
@@ -319,7 +323,7 @@ ProcessCode E320::E320RootDataReader::read(const AlgorithmContext& ctx) {
           backwardsJac * orbitAlignmentSampleCov * backwardsJac.transpose();
     }
     Acts::SquareMatrix4 orbitMeasCov = orbitFitCov + orbitBeamBunchCov +
-                                       orbitAlignmentCov + orbitGradientCov +
+                                       orbitGradientCov +
                                        orbitAlignmentSampleCov;
 
     ExtendedSourceLink esl(measLoc, measGlob, orbitMeasCov,
