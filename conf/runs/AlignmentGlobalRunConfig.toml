@@ -1,0 +1,388 @@
+[General]
+# Logging level
+# VERBOSE = 0
+# DEBUG = 1
+# INFO = 2
+# WARNING = 3
+# ERROR = 4
+# FATAL = 5
+logLevel = 1
+
+[MaterialMapJsonConverter]
+# Material mapping options
+processSensitives = true
+processApproaches = true
+processRepresenting = true
+processBoundaries = true
+processVolumes = true
+processDenseVolumes = false
+processNonMaterial = false
+
+[JsonMaterialDecorator]
+# Material map path
+materialPath = """
+/home/romanurmanov/work/E320/E320Prototype/\
+E320Prototype_material/\
+Uniform_DirectZ_Tracker_PDCWindow_256x128_1e6/material.json\
+"""
+
+[AlignmentParametersProvider]
+# Input tree name
+treeName = "alignment-parameters"
+
+# Input file path
+filePath = """
+/home/romanurmanov/work/E320/E320Prototype/E320Prototype_analysis/\
+data/\
+alignment-parameters.root\
+"""
+
+[Geometry]
+# Global alignment shifts [mm]
+globalShiftY = 0
+globalShiftZ = 0
+
+# Global alignment angles [mrad]
+globalAngleZ = 0
+
+# Local alignment shifts [um]
+localShiftY10 = 0
+localShiftY12 = 0
+localShiftY14 = 0
+localShiftY16 = 0
+localShiftY18 = 0
+
+localShiftZ10 = 0
+localShiftZ12 = 0
+localShiftZ14 = 0
+localShiftZ16 = 0
+localShiftZ18 = 0
+
+# Local alignment angles [mrad]
+localAngleZ10 = 0
+localAngleZ12 = 0
+localAngleZ14 = 0
+localAngleZ16 = 0
+localAngleZ18 = 0
+
+# # Global alignment shifts [mm]
+# globalShiftY = -2.5
+# globalShiftZ = -4.5
+# 
+# # Global alignment angles [mrad]
+# globalAngleZ = -2
+
+# # Local alignment shifts [um]
+# localShiftY10 = -30
+# localShiftY12 = 30
+# localShiftY14 = -40
+# localShiftY16 = 40
+# localShiftY18 = 50
+# 
+# localShiftZ10 = 20
+# localShiftZ12 = 30
+# localShiftZ14 = -40
+# localShiftZ16 = -50
+# localShiftZ18 = 50
+# 
+# # Local alignment angles [mrad]
+# localAngleZ10 = 1.5
+# localAngleZ12 = -2
+# localAngleZ14 = -1
+# localAngleZ16 = 2
+# localAngleZ18 = 1
+
+# Use material decorator for the 
+# material description
+materialDecorator = true
+
+# Use alignment provider for the 
+# transform initialization
+alignmentProvider = true
+
+[E320RootTrackReader]
+# Flag to require a specific EPICS parity
+requireEpicsParity = false
+
+# Required EPICS parity
+# 0 = even
+# 1 = odd
+requiredEpicsParity = 0
+
+# Cut on the HT cell count range
+minXCount = 0
+maxXCount = 1e9
+
+# Cut on the tracks predicted chi2
+minPredictedChi2 = 0
+maxPredictedChi2 = 1e9
+
+# Cut on the tracks filtered chi2
+minFilteredChi2 = 0
+maxFilteredChi2 = 1e9
+
+# Cut on the tracks smoothed chi2
+minSmoothedChi2 = 0
+maxSmoothedChi2 = 1e9
+
+# Cut on the tracks vertex long coordinate [mm]
+minVertexEstLong = -1e9
+maxVertexEstLong = 1e9
+
+# Cut on the tracks vertex short coordinate [mm]
+minVertexEstShort = -1e9
+maxVertexEstShort = 1e9
+
+# Cut on the tracks energy [GeV]
+minAbsMomentumEst = 0
+maxAbsMomentumEst = 10
+
+# Cut on the maximum cluster size
+maxClusterSize = 4
+
+# Directory with the track data
+inDirTracks = """
+/home/romanurmanov/work/E320/E320Prototype/E320Prototype_analysis/\
+data/global/filtered\
+"""
+
+# Input tree name
+treeName = "fitted-tracks"
+
+# WhiteBoard name of the output source links
+outputSourceLinks = "SourceLinks"
+
+# WhiteBoard name of the output cluster matrices
+outputClusterMatrices = "ClusterMatrices"
+
+# WhiteBoard name of the output guess seeds
+outputSeedsGuess = "SeedsGuess"
+
+# WhiteBoard name of the output guess track parameters
+outputTrackParametersGuess = "TrackParametersGuess"
+
+# WhiteBoard name of the output estimated seeds
+outputSeedsEst = "SeedsEst"
+
+# WhiteBoard name of the output estimated track parameters
+outputTrackParametersEst = "TrackParametersEst"
+
+# WhiteBoard name of the output magnetic field parameters
+outputMagneticFieldParameters = "MagFieldPars"
+
+# WhiteBoard name of the output event meta data
+outputEventMetaData = "EventMetaData"
+
+# Flag to merge all tracks into a single event
+mergeIntoOneEvent = true
+
+# Flag to account for backwards propagation
+backwards = true
+
+# Cut on the residuals in the chips
+[[E320RootTrackReader.smoothedResidualsRange]]
+geoId = 10
+minSmoothedResidualX = -1e9
+maxSmoothedResidualX = 1e9
+minSmoothedResidualY = -1e9
+maxSmoothedResidualY = 1e9
+
+[[E320RootTrackReader.smoothedResidualsRange]]
+geoId = 12
+minSmoothedResidualX = -1e9
+maxSmoothedResidualX = 1e9
+minSmoothedResidualY = -1e9
+maxSmoothedResidualY = 1e9
+
+[[E320RootTrackReader.smoothedResidualsRange]]
+geoId = 14
+minSmoothedResidualX = -1e9
+maxSmoothedResidualX = 1e9
+minSmoothedResidualY = -1e9
+maxSmoothedResidualY = 1e9
+
+[[E320RootTrackReader.smoothedResidualsRange]]
+geoId = 16
+minSmoothedResidualX = -1e9
+maxSmoothedResidualX = 1e9
+minSmoothedResidualY = -1e9
+maxSmoothedResidualY = 1e9
+
+[[E320RootTrackReader.smoothedResidualsRange]]
+geoId = 18
+minSmoothedResidualX = -1e9
+maxSmoothedResidualX = 1e9
+minSmoothedResidualY = -1e9
+maxSmoothedResidualY = 1e9
+
+[E320TrackParametersEstimator]
+# Number of GX2 fit iterations
+nIterations = 2
+
+# Max GX2 chi2 cut
+maxChi2 = 1e9
+# maxChi2 = 100
+
+# Propagation direction
+# forward = 0
+# backward = 1
+propDirection = 1
+
+[E320MinuitGlobalAlignmentFunction]
+# Free (true) or fixed at the initial value (false) parameters
+freeAlignmentParY = true
+freeAlignmentParZ = true
+freeAlignmentParThetaZ = true
+freeAlignmentParThetaY = true
+
+# Relative precision of the FCN passed to MINUIT
+# (non-positive keeps the MINUIT default, the machine precision)
+minuitPrecision = 0
+
+# Initial Y parameter value [mm]
+initialAlignmentParsY = 0
+# Initial Y parameter step size [mm]
+initialAlignmentParStepsY = 5
+# Low Y parameter boundary [mm]
+alignmentParLowBoundsY = -20
+# High Y parameter boundary [mm]
+alignmentParHighBoundsY = 20
+
+# Initial Z parameter value [mm]
+initialAlignmentParsZ = 0
+# Initial Z parameter step size [mm]
+initialAlignmentParStepsZ = 5
+# Low Z parameter boundary [mm]
+alignmentParLowBoundsZ = -20
+# High Z parameter boundary [mm]
+alignmentParHighBoundsZ = 20
+
+# Initial ThetaZ (rotation about z) parameter value [mrad]
+initialAlignmentParsThetaZ = 0
+# Initial ThetaZ parameter step size [mrad]
+initialAlignmentParStepsThetaZ = 2
+# Low ThetaZ parameter boundary [mrad]
+alignmentParLowBoundsThetaZ = -5
+# High ThetaZ parameter boundary [mrad]
+alignmentParHighBoundsThetaZ = 5
+
+# Initial ThetaY (rotation about y) parameter value [mrad]
+initialAlignmentParsThetaY = 0
+# Initial ThetaY parameter step size [mrad]
+initialAlignmentParStepsThetaY = 2
+# Low ThetaY parameter boundary [mrad]
+alignmentParLowBoundsThetaY = -5
+# High ThetaY parameter boundary [mrad]
+alignmentParHighBoundsThetaY = 5
+
+# Maximum number of KF steps
+maxKFSteps = 100000
+
+# KF propagation step tolerance
+kfStepTolerance = 1e-6
+
+# Number of KF iterations. Each iteration after the first one
+# starts from the estimated track parameters with the q/p of the
+# previous fit
+nKFIterations = 1
+
+# MINUIT UP level
+upLevel = 1
+
+[E320AlignmentAlgorithm]
+# WhiteBoard name of the input source links
+inputSourceLinks = "SourceLinks"
+
+# WhiteBoard name of the input track candidates
+inputTrackCandidates = "SeedsGuess"
+
+# WhiteBoard name of the input track parameters
+inputTrackParameters = "TrackParametersGuess"
+
+# WhiteBoard name of the input magnetic field parameters
+inputMagneticFieldParameters = "MagFieldPars"
+
+# WhiteBoard name of the output alignment parameters
+outputAlignmentParameters = "AlignmentParameters"
+
+# WhiteBoard name of the output updated track parameters
+outputTrackParameters = "UpdatedTrackParameters"
+
+[E320KFTrackFittingAlgorithm]
+# WhiteBoard name of the input track candidates
+inputTrackCandidates = "SeedsGuess"
+
+# WhiteBoard name of the input track parameters
+inputTrackParameters = "UpdatedTrackParameters"
+
+# WhiteBoard name of the input source links
+inputSourceLinks = "SourceLinks"
+
+# WhiteBoard name of the input magnetic field parameters
+inputMagneticFieldParameters = "MagFieldPars"
+
+# WhiteBoard name of the output track container
+outputTrackContainer = "TrackContainer"
+
+# WhiteBoard name of the output tracks
+outputTracks = "Tracks"
+
+# Cut on the maximum number of KF steps
+maxSteps = 100000
+
+# Step tolerance
+stepTolerance = 1e-6
+
+# Number of KF iterations. Each iteration after the first one
+# starts from the input track parameters with the q/p of the
+# previous fit
+nKFIterations = 1
+
+# Flag to read the magnetic field data from the
+# magnetic field context
+mctxMagneticFields = false
+
+[E320RootTrackWriter]
+# WhiteBoard name of the input track container
+inputTrackContainer = "TrackContainer"
+
+# WhiteBoard name of the input tracks
+inputTracks = "Tracks"
+
+# WhiteBoard name of the input track parameters
+inputTrackParametersGuesses = "TrackParametersGuess"
+
+# WhiteBoard name of the input cluster matrices data
+inputClusterMatrices = "ClusterMatrices"
+
+# WhiteBoard name of the input magnetic field parameters
+inputMagneticFieldParameters = "MagFieldPars"
+
+# WhiteBoard name of the input event meta data
+inputEventMetaData = "EventMetaData"
+
+# Output tree name
+treeName = "fitted-tracks"
+
+# Output file path
+filePath = """
+/home/romanurmanov/work/E320/E320Prototype/E320Prototype_analysis/\
+data/global/fitted-tracks.root\
+"""
+
+# Flag to read the magnetic field data from the
+# magnetic field context
+mctxMagneticFields = false
+
+[AlignmentParametersWriter]
+# WhiteBoard name of the input alignment parameters
+inputAlignmentResults = "AlignmentParameters"
+
+# Output tree name
+treeName = "alignment-parameters"
+
+# Output file path
+filePath = """
+/home/romanurmanov/work/E320/E320Prototype/E320Prototype_analysis/\
+data/global/alignment-parameters.root\
+"""
