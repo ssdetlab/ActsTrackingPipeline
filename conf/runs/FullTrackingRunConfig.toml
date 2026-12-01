@@ -33,8 +33,8 @@ treeName = "alignment-parameters"
 # Input file path
 filePath = """
 /home/romanurmanov/work/E320/E320Prototype/E320Prototype_analysis/\
-data/alignment/local_2026_data/cluster_error_test/sig/leave_one_out_errors/\
-aligned/alignment-parameters.root\
+data/alignment/local_2026_data/production_alignment/local/sig/\
+aligned/alignment_parameters/alignment-parameters.root\
 """
 
 [Geometry]
@@ -44,7 +44,7 @@ materialDecorator = true
 
 # Use alignment provider for the 
 # transform initialization
-alignmentProvider = false
+alignmentProvider = true
 
 [Sequencer]
 # Event skip
@@ -120,7 +120,7 @@ maxClusterSize = 4
 
 # Propagation direction for extended source link
 # invertion
-backwards = false
+backwards = true
 
 [E320TrackParametersEstimator]
 # Number of GX2 fit iterations
@@ -133,7 +133,7 @@ maxChi2 = 100000000
 # Propagation direction
 # forward = 0
 # backward = 1
-propDirection = 0
+propDirection = 1
 
 [HoughTransformSeeder]
 # The HT space is spanned by the slopes and the intercepts
@@ -153,13 +153,15 @@ propDirection = 0
 nCellsSlopeLong = 119
 
 # Number of HT bins along the long intercept axis
-nCellsInterceptLong = 175
+# nCellsInterceptLong = 175
+nCellsInterceptLong = 701
 
 # Number of HT bins along the short slope axis
 nCellsSlopeShort = 55
 
 # Number of HT bins along the short intercept axis
-nCellsInterceptShort = 85
+# nCellsInterceptShort = 85
+nCellsInterceptShort = 339
 
 # Cut on the minimum number of intersections
 # in a HT cell
@@ -217,7 +219,7 @@ stepTolerance = 1e-6
 # Number of KF iterations. Each iteration after the first one
 # starts from the input track parameters with the q/p of the
 # previous fit
-nKFIterations = 1
+nKFIterations = 3
 
 # Flag to read the magnetic field data from the
 # magnetic field context
