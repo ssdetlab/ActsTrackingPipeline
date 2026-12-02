@@ -206,7 +206,15 @@ E320::E320RootTrackWriter::E320RootTrackWriter(const Config& config,
   m_tree->Branch("boundTrackCovGuess", &m_boundTrackCovGuess, bufSize,
                  splitLvl);
 
-  // KF predicted bound track parameters
+  // Geometry ids (extra) of the track reference surfaces
+  m_tree->Branch("referenceSurfaceGeometryIds", &m_referenceSurfaceGeometryIds,
+                 bufSize, splitLvl);
+
+  // Whether the track reached the reference surfaces
+  m_tree->Branch("referenceSurfaceReached", &m_referenceSurfaceReached,
+                 bufSize, splitLvl);
+
+  // KF predicted bound track parameters at the reference surfaces
   m_tree->Branch("boundTrackParametersEst", &m_boundTrackParametersEst, bufSize,
                  splitLvl);
   m_tree->Branch("boundTrackCovEst", &m_boundTrackCovEst, bufSize, splitLvl);
@@ -218,10 +226,10 @@ E320::E320RootTrackWriter::E320RootTrackWriter(const Config& config,
   // Initial guess of the vertex at the IP
   m_tree->Branch("vertexGuess", &m_vertexGuess, bufSize, splitLvl);
 
-  // KF predicted momentum at the IP
+  // KF predicted momentum at the reference surfaces
   m_tree->Branch("originMomentumEst", &m_originMomentumEst, bufSize, splitLvl);
 
-  // KF predicted vertex at the IP
+  // KF predicted vertex at the reference surfaces
   m_tree->Branch("vertexEst", &m_vertexEst, bufSize, splitLvl);
 
   // Chi2 of the track with respect ot the measurement
@@ -416,10 +424,10 @@ ProcessCode E320::E320RootTrackWriter::write(const AlgorithmContext& ctx) {
     // Get the track object and the track id
     const auto& track = inputTrackContainer.getTrack(trackIndices.trackIndex);
 
-    // Skip the tracks that have not reached the reference surface
-    if (!track.hasReferenceSurface()) {
+    // Skip the tracks without reference surfaces
+    if (track.nReferenceSurfaces() == 0) {
       ACTS_DEBUG("Track " << trackIndices.trackId
-                          << " has not reached the reference surface. Skip");
+                          << " has no reference surfaces. Skip");
       continue;
     }
 
@@ -619,35 +627,71 @@ ProcessCode E320::E320RootTrackWriter::write(const AlgorithmContext& ctx) {
     // ----------------------------------------------
     // Estimated track parameters
 
-    // Estimated origin momentum
-    Acts::Vector3 originMomentumEst = track.momentum();
-    m_originMomentumEst.SetPxPyPzE(
-        originMomentumEst.x(), originMomentumEst.y(), originMomentumEst.z(),
-        std::hypot(originMomentumEst.norm(), particleMass));
+    // Estimated track parameters at the reference surfaces, the entries of
+    // the missed reference surfaces are zero
+    std::size_t nReferenceSurfaces = track.nReferenceSurfaces();
+    m_referenceSurfaceGeometryIds.clear();
+    m_referenceSurfaceGeometryIds.reserve(nReferenceSurfaces);
+    m_referenceSurfaceReached.clear();
+    m_referenceSurfaceReached.reserve(nReferenceSurfaces);
+    m_originMomentumEst.clear();
+    m_originMomentumEst.reserve(nReferenceSurfaces);
+    m_vertexEst.clear();
+    m_vertexEst.reserve(nReferenceSurfaces);
+    m_boundTrackParametersEst.clear();
+    m_boundTrackParametersEst.reserve(nReferenceSurfaces);
+    m_boundTrackCovEst.clear();
+    m_boundTrackCovEst.reserve(nReferenceSurfaces);
+    for (std::size_t iref = 0; iref < nReferenceSurfaces; iref++) {
+      const Acts::Surface& referenceSurface = track.referenceSurfaceAt(iref);
+      bool reached = track.referenceSurfaceReached(iref);
 
-    // KF predicted vertex position
-    Acts::Vector3 vertexEst = m_cfg.referenceSurface->localToGlobal(
-        ctx.geoContext, {track.loc0(), track.loc1()},
-        originMomentumEst.normalized());
-    m_vertexEst = TVector3(vertexEst.x(), vertexEst.y(), vertexEst.z());
+      // Reference surface geometry id and status
+      m_referenceSurfaceGeometryIds.push_back(
+          referenceSurface.geometryId().extra());
+      m_referenceSurfaceReached.push_back(reached);
 
-    // KF predicted bound track parameters
-    Acts::BoundVector boundTrackParametersEst = track.parameters();
-    TArrayD boundTrackParsEstData(Acts::eBoundSize);
-    for (std::size_t i = 0; i < Acts::eBoundSize; i++) {
-      boundTrackParsEstData[i] = boundTrackParametersEst(i);
+      // KF predicted bound track parameters
+      Acts::BoundVector boundTrackParametersEst =
+          track.referenceParametersAt(iref);
+      TVectorD boundTrackParsEst(Acts::eBoundSize);
+      for (std::size_t i = 0; i < Acts::eBoundSize; i++) {
+        boundTrackParsEst[i] = boundTrackParametersEst(i);
+      }
+      m_boundTrackParametersEst.push_back(boundTrackParsEst);
+
+      // KF predicted bound errors
+      Acts::BoundMatrix boundTrackCovEst = track.referenceCovarianceAt(iref);
+      TMatrixD boundTrackCovEstMatrix(Acts::eBoundSize, Acts::eBoundSize);
+      TArrayD boundTrackCovEstData(Acts::eBoundSize * Acts::eBoundSize);
+      for (std::size_t i = 0; i < Acts::eBoundSize * Acts::eBoundSize; i++) {
+        boundTrackCovEstData[i] = boundTrackCovEst(i);
+      }
+      boundTrackCovEstMatrix.Use(Acts::eBoundSize, Acts::eBoundSize,
+                                 boundTrackCovEstData.GetArray());
+      m_boundTrackCovEst.push_back(boundTrackCovEstMatrix);
+
+      if (!reached) {
+        m_originMomentumEst.emplace_back(0, 0, 0, 0);
+        m_vertexEst.emplace_back(0, 0, 0);
+        continue;
+      }
+
+      // Estimated momentum
+      Acts::Vector3 originMomentumEst =
+          track.createParametersAtReference(iref).momentum();
+      m_originMomentumEst.emplace_back(
+          originMomentumEst.x(), originMomentumEst.y(), originMomentumEst.z(),
+          std::hypot(originMomentumEst.norm(), particleMass));
+
+      // KF predicted vertex position
+      Acts::Vector3 vertexEst = referenceSurface.localToGlobal(
+          ctx.geoContext,
+          {boundTrackParametersEst[Acts::eBoundLoc0],
+           boundTrackParametersEst[Acts::eBoundLoc1]},
+          originMomentumEst.normalized());
+      m_vertexEst.emplace_back(vertexEst.x(), vertexEst.y(), vertexEst.z());
     }
-    m_boundTrackParametersEst.Use(Acts::eBoundSize,
-                                  boundTrackParsEstData.GetArray());
-
-    // KF predicted bound errors
-    Acts::BoundMatrix boundTrackCovEst = track.covariance();
-    TArrayD boundTrackCovEstData(Acts::eBoundSize * Acts::eBoundSize);
-    for (std::size_t i = 0; i < Acts::eBoundSize * Acts::eBoundSize; i++) {
-      boundTrackCovEstData[i] = boundTrackCovEst(i);
-    }
-    m_boundTrackCovEst.Use(Acts::eBoundSize, Acts::eBoundSize,
-                           boundTrackCovEstData.GetArray());
 
     // Get PDG id
     m_pdgId = originParametersGuess.particleHypothesis().absolutePdg();

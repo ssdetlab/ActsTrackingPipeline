@@ -506,7 +506,6 @@ int main() {
   trackWriterCfg.surfaceAccessor
       .connect<&MixedSourceLinkSurfaceAccessor::operator()>(
           &mixedSurfaceAccessor);
-  trackWriterCfg.referenceSurface = trackingRefSurface.get();
   trackWriterCfg.inputTrackContainer =
       getEntryStr("E320RootTrackWriter", "inputTrackContainer");
   trackWriterCfg.inputTracks =

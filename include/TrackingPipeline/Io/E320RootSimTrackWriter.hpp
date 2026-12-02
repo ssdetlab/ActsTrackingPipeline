@@ -34,8 +34,6 @@ class E320RootSimTrackWriter : public IWriter {
   struct Config {
     /// Surface accessor
     Acts::SourceLinkSurfaceAccessor surfaceAccessor;
-    /// Reference surface
-    const Acts::Surface *referenceSurface;
     /// Input track container
     std::string inputTrackContainer;
     /// Input track index containers
@@ -242,9 +240,15 @@ class E320RootSimTrackWriter : public IWriter {
   TVectorD m_boundTrackParametersGuess;
   TMatrixD m_boundTrackCovGuess;
 
-  /// KF predicted bound track parameters
-  TVectorD m_boundTrackParametersEst;
-  TMatrixD m_boundTrackCovEst;
+  /// Geometry ids (extra) of the track reference surfaces
+  std::vector<std::size_t> m_referenceSurfaceGeometryIds;
+
+  /// Whether the track reached the reference surfaces
+  std::vector<bool> m_referenceSurfaceReached;
+
+  /// KF predicted bound track parameters at the reference surfaces
+  std::vector<TVectorD> m_boundTrackParametersEst;
+  std::vector<TMatrixD> m_boundTrackCovEst;
 
   /// True bound track parameters
   TVectorD m_boundTrackParametersTruth;
@@ -256,11 +260,11 @@ class E320RootSimTrackWriter : public IWriter {
   /// Initial guess of the vertex at the IP
   TVector3 m_vertexGuess;
 
-  /// KF predicted momentum at the IP
-  TLorentzVector m_originMomentumEst;
+  /// KF predicted momentum at the reference surfaces
+  std::vector<TLorentzVector> m_originMomentumEst;
 
-  /// KF predicted vertex at the IP
-  TVector3 m_vertexEst;
+  /// KF predicted vertex at the reference surfaces
+  std::vector<TVector3> m_vertexEst;
 
   /// True momentum at the IP
   TLorentzVector m_originMomentumTruth;

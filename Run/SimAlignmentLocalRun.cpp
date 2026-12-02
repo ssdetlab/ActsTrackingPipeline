@@ -582,7 +582,6 @@ int main() {
   trackWriterCfg.surfaceAccessor
       .connect<&SimpleSourceLink::SurfaceAccessor::operator()>(
           &surfaceAccessor);
-  trackWriterCfg.referenceSurface = trackingRefSurface.get();
   trackWriterCfg.inputTrackContainer =
       getEntryStr("E320RootSimTrackWriter", "inputTrackContainer");
   trackWriterCfg.inputTracks =
