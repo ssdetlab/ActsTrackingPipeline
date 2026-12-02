@@ -63,7 +63,8 @@ E320::E320MinuitLocalAlignmentFunction::MinuitAlignmentFunctionImpl::operator()(
 
   auto kfOptions = Acts::KalmanFitterOptions(
       m_opt.gctx, m_opt.mctx, m_opt.cctx, m_opt.functionCfg.kfExtensions,
-      propOptions, m_opt.functionCfg.kfReferenceSurface);
+      propOptions);
+  kfOptions.referenceSurfaces = m_opt.functionCfg.kfReferenceSurfaces;
 
   ACTS_INFO("-----------------------------------------");
   Acts::ActsDynamicVector deltas(pars.size());

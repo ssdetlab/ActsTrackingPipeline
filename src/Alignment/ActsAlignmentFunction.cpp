@@ -35,7 +35,7 @@ AlignmentFunction::AlignmentResult ActsAlignmentFunction::operator()(
   auto kfOptions = Acts::KalmanFitterOptions(gctx, mctx, cctx,
                                              m_cfg.kfExtensions, propOptions);
 
-  kfOptions.referenceSurface = m_cfg.kfReferenceSurface;
+  kfOptions.referenceSurfaces = m_cfg.kfReferenceSurfaces;
 
   // Set the alignment options
   ActsAlignment::AlignmentOptions<KFFitterOptions> alignOptions(

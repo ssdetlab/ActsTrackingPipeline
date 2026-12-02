@@ -2,6 +2,8 @@
 
 #include "Acts/Definitions/Algebra.hpp"
 
+#include <vector>
+
 #include "Minuit2/FCNBase.h"
 #include "Minuit2/MnMigrad.h"
 #include "TrackingPipeline/Alignment/AlignmentFunction.hpp"
@@ -31,8 +33,9 @@ class E320MinuitLocalAlignmentFunction : public AlignmentFunction {
     std::shared_ptr<AlignmentStore> alignmentStore;
     /// KF extensions
     KFFitterExtensions kfExtensions;
-    /// Fitter reference surface
-    const Acts::Surface* kfReferenceSurface;
+    /// Fitter reference surfaces, the first one is the primary reference
+    /// surface
+    std::vector<const Acts::Surface*> kfReferenceSurfaces;
     /// Maximum number of fitter propagation steps
     std::size_t maxKFSteps;
     /// Track parameters estimator

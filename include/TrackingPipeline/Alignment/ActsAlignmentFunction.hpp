@@ -3,6 +3,7 @@
 #include "Acts/MagneticField/MagneticFieldProvider.hpp"
 
 #include <cstddef>
+#include <vector>
 
 #include "TrackingPipeline/Alignment/AlignmentFunction.hpp"
 #include "TrackingPipeline/Infrastructure/TypeDefinitions.hpp"
@@ -20,8 +21,9 @@ class ActsAlignmentFunction : public AlignmentFunction {
     std::shared_ptr<const Acts::MagneticFieldProvider> magneticField;
     /// KF extensions
     KFFitterExtensions kfExtensions;
-    /// Fitter reference surface
-    const Acts::Surface* kfReferenceSurface;
+    /// Fitter reference surfaces, the first one is the primary reference
+    /// surface
+    std::vector<const Acts::Surface*> kfReferenceSurfaces;
     /// Maximum number of fitter propagation steps
     std::size_t maxKFSteps;
     /// Alignment transform updater
