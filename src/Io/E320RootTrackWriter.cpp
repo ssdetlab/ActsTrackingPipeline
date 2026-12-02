@@ -651,6 +651,21 @@ ProcessCode E320::E320RootTrackWriter::write(const AlgorithmContext& ctx) {
           referenceSurface.geometryId().extra());
       m_referenceSurfaceReached.push_back(reached);
 
+      // Zero entries for the missed reference surfaces
+      if (!reached) {
+        TVectorD boundTrackParsEst(Acts::eBoundSize);
+        boundTrackParsEst.Zero();
+        m_boundTrackParametersEst.push_back(boundTrackParsEst);
+
+        TMatrixD boundTrackCovEstMatrix(Acts::eBoundSize, Acts::eBoundSize);
+        boundTrackCovEstMatrix.Zero();
+        m_boundTrackCovEst.push_back(boundTrackCovEstMatrix);
+
+        m_originMomentumEst.emplace_back(0, 0, 0, 0);
+        m_vertexEst.emplace_back(0, 0, 0);
+        continue;
+      }
+
       // KF predicted bound track parameters
       Acts::BoundVector boundTrackParametersEst =
           track.referenceParametersAt(iref);
@@ -670,12 +685,6 @@ ProcessCode E320::E320RootTrackWriter::write(const AlgorithmContext& ctx) {
       boundTrackCovEstMatrix.Use(Acts::eBoundSize, Acts::eBoundSize,
                                  boundTrackCovEstData.GetArray());
       m_boundTrackCovEst.push_back(boundTrackCovEstMatrix);
-
-      if (!reached) {
-        m_originMomentumEst.emplace_back(0, 0, 0, 0);
-        m_vertexEst.emplace_back(0, 0, 0);
-        continue;
-      }
 
       // Estimated momentum
       Acts::Vector3 originMomentumEst =
