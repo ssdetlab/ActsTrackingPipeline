@@ -279,6 +279,9 @@ maxSteps = 100000
 # Step tolerance
 stepTolerance = 1e-6
 
+# Maximum step size [mm]
+maxStepSize = 100
+
 # Number of KF iterations. Each iteration after the first one
 # starts from the input track parameters with the q/p of the
 # previous fit

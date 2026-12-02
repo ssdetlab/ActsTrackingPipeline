@@ -448,6 +448,8 @@ int main() {
   ActsAlignmentFunction::Config alignmentFunctionCfg;
   alignmentFunctionCfg.maxKFSteps =
       getEntrySizeT("ActsAlignmentFunction", "maxKFSteps");
+  alignmentFunctionCfg.kfMaxStepSize =
+      getEntryDouble("ActsAlignmentFunction", "kfMaxStepSize") * 1_mm;
   alignmentFunctionCfg.chi2ONdfCutOff =
       getEntryDouble("ActsAlignmentFunction", "chi2ONdfCutOff");
   alignmentFunctionCfg.deltaChi2ONdfCutOff = {
@@ -564,6 +566,8 @@ int main() {
       .maxSteps = getEntrySizeT("E320KFTrackFittingAlgorithm", "maxSteps"),
       .stepTolerance =
           getEntryDouble("E320KFTrackFittingAlgorithm", "stepTolerance"),
+      .maxStepSize =
+          getEntryDouble("E320KFTrackFittingAlgorithm", "maxStepSize") * 1_mm,
       .nKFIterations =
           getEntrySizeT("E320KFTrackFittingAlgorithm", "nKFIterations"),
       .kfExtensions = kfExtensions,

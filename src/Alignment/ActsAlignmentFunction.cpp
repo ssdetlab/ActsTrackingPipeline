@@ -31,6 +31,7 @@ AlignmentFunction::AlignmentResult ActsAlignmentFunction::operator()(
   // Initialize KF options
   auto propOptions = KFFitterPropagatorOptions(gctx, mctx);
   propOptions.maxSteps = m_cfg.maxKFSteps;
+  propOptions.stepping.maxStepSize = m_cfg.kfMaxStepSize;
 
   auto kfOptions = Acts::KalmanFitterOptions(gctx, mctx, cctx,
                                              m_cfg.kfExtensions, propOptions);

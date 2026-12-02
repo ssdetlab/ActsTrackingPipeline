@@ -26,6 +26,8 @@ class ActsAlignmentFunction : public AlignmentFunction {
     std::vector<const Acts::Surface*> kfReferenceSurfaces;
     /// Maximum number of fitter propagation steps
     std::size_t maxKFSteps;
+    /// Fitter propagation maximum step size
+    double kfMaxStepSize;
     /// Alignment transform updater
     ActsAlignment::AlignmentTransformUpdater alignmentTransformUpdater;
     /// Alignment transform updater

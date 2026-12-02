@@ -41,6 +41,8 @@ class E320MinuitGlobalAlignmentFunction : public AlignmentFunction {
     std::size_t maxKFSteps;
     /// Fitter propagation step tolerance
     double kfStepTolerance;
+    /// Fitter propagation maximum step size
+    double kfMaxStepSize;
     /// Number of KF iterations. Each iteration after the first one starts
     /// from the estimated track parameters with the q/p of the previous fit
     std::size_t nKFIterations;

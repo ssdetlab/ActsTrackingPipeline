@@ -169,6 +169,9 @@ alignmentMaskRotation2 = true
 # Cut on the number of the KF steps
 maxKFSteps = 100000
 
+# KF propagation maximum step size [mm]
+kfMaxStepSize = 100
+
 # Chi2/ndf triggering the fit stop
 chi2ONdfCutOff = 1e-16
 
@@ -228,6 +231,9 @@ maxSteps = 100000
 
 # Step tolerance
 stepTolerance = 1e-6
+
+# Maximum step size [mm]
+maxStepSize = 100
 
 # Number of KF iterations. Each iteration after the first one
 # starts from the input track parameters with the q/p of the

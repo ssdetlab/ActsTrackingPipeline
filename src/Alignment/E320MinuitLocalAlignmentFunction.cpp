@@ -60,6 +60,7 @@ E320::E320MinuitLocalAlignmentFunction::MinuitAlignmentFunctionImpl::operator()(
   // Initialize KF options
   auto propOptions = KFFitterPropagatorOptions(m_opt.gctx, m_opt.mctx);
   propOptions.maxSteps = m_opt.functionCfg.maxKFSteps;
+  propOptions.stepping.maxStepSize = m_opt.functionCfg.kfMaxStepSize;
 
   auto kfOptions = Acts::KalmanFitterOptions(
       m_opt.gctx, m_opt.mctx, m_opt.cctx, m_opt.functionCfg.kfExtensions,

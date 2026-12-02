@@ -526,6 +526,8 @@ int main() {
       .maxSteps = getEntrySizeT("KFTrackFittingAlgorithm", "maxSteps"),
       .stepTolerance =
           getEntryDouble("KFTrackFittingAlgorithm", "stepTolerance"),
+      .maxStepSize =
+          getEntryDouble("KFTrackFittingAlgorithm", "maxStepSize") * 1_mm,
       .nKFIterations =
           getEntrySizeT("KFTrackFittingAlgorithm", "nKFIterations"),
       .kfExtensions = kfExtensions,
