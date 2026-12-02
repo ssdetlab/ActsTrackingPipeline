@@ -391,7 +391,7 @@ int main() {
   htSeederCfg.longIdx = goInst.longIdx;
   htSeederCfg.shortIdx = goInst.shortIdx;
 
-  HoughTransformSeeder::Options htSeederOpt;
+  HoughTransformSeeder::Options htSeederOpt{};
   htSeederOpt.nCellsSlopeLong =
       getEntrySizeT("HoughTransformSeeder", "nCellsSlopeLong");
   htSeederOpt.nCellsInterceptLong =
