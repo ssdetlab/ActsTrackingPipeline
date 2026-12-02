@@ -308,23 +308,14 @@ ProcessCode E320::E320RootDataReader::read(const AlgorithmContext& ctx) {
             (*m_orbitReferenceAlignmentSampleCov)(n, m);
       }
     }
-    if (m_cfg.backwards) {
-      Acts::SquareMatrix4 backwardsJac =
-          Acts::Vector4(1, 1, 1, -1).asDiagonal();
-
-      orbitFitCov = backwardsJac * orbitFitCov * backwardsJac.transpose();
-      orbitBeamBunchCov =
-          backwardsJac * orbitBeamBunchCov * backwardsJac.transpose();
-      orbitAlignmentCov =
-          backwardsJac * orbitAlignmentCov * backwardsJac.transpose();
-      orbitGradientCov =
-          backwardsJac * orbitGradientCov * backwardsJac.transpose();
-      orbitAlignmentSampleCov =
-          backwardsJac * orbitAlignmentSampleCov * backwardsJac.transpose();
-    }
     Acts::SquareMatrix4 orbitMeasCov = orbitFitCov + orbitBeamBunchCov +
                                        orbitGradientCov +
                                        orbitAlignmentSampleCov;
+    if (m_cfg.backwards) {
+      Acts::SquareMatrix4 backwardsJac =
+          Acts::Vector4(1, 1, 1, -1).asDiagonal();
+      orbitMeasCov = backwardsJac * orbitMeasCov * backwardsJac.transpose();
+    }
 
     ExtendedSourceLink esl(measLoc, measGlob, orbitMeasCov,
                            m_orbitReferenceSurfaceGeoId, eventId,
