@@ -2,6 +2,8 @@
 
 #include "Acts/EventData/TrackParameters.hpp"
 
+#include <vector>
+
 #include "TrackingPipeline/EventData/E320IndexSeed.hpp"
 #include "TrackingPipeline/EventData/E320IndexTrack.hpp"
 #include "TrackingPipeline/Infrastructure/DataHandle.hpp"
@@ -38,8 +40,8 @@ class E320KFTrackFittingAlgorithm : public IAlgorithm {
     std::size_t nKFIterations;
     /// KF extensions
     KFFitterExtensions kfExtensions;
-    /// Reference surface
-    const Acts::Surface* referenceSurface;
+    /// Reference surfaces, the first one is the primary reference surface
+    std::vector<const Acts::Surface*> referenceSurfaces;
     /// Flag to extract the magnetic fields from the 
     /// event magnetic field context
     bool mctxMagneticFields;

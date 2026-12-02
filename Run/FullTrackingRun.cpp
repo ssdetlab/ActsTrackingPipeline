@@ -491,7 +491,7 @@ int main() {
       .nKFIterations =
           getEntrySizeT("KFTrackFittingAlgorithm", "nKFIterations"),
       .kfExtensions = kfExtensions,
-      .referenceSurface = trackingRefSurface.get(),
+      .referenceSurfaces = {trackingRefSurface.get()},
       .mctxMagneticFields =
           getEntryBool("KFTrackFittingAlgorithm", "mctxMagneticFields")};
 

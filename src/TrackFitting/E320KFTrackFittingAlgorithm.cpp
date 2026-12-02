@@ -50,7 +50,7 @@ ProcessCode E320::E320KFTrackFittingAlgorithm::execute(
       ctx.geoContext, ctx.magFieldContext, ctx.calibContext, m_cfg.kfExtensions,
       propOptions);
 
-  kfOptions.referenceSurface = m_cfg.referenceSurface;
+  kfOptions.referenceSurfaces = m_cfg.referenceSurfaces;
 
   auto trackContainerBackend =
       std::make_shared<KFFitterTrackContainerBackend>();

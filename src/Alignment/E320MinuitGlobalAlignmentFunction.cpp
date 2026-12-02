@@ -64,7 +64,8 @@ operator()(const std::vector<double>& pars) const {
 
   auto kfOptions = Acts::KalmanFitterOptions(
       m_opt.gctx, m_opt.mctx, m_opt.cctx, m_opt.functionCfg.kfExtensions,
-      propOptions, m_opt.functionCfg.kfReferenceSurface);
+      propOptions);
+  kfOptions.referenceSurfaces = m_opt.functionCfg.kfReferenceSurfaces;
 
   double dy = pars.at(0);
   double dz = pars.at(1);
@@ -240,9 +241,14 @@ operator()(const std::vector<double>& pars) const {
     std::size_t fEnergyKey =
         static_cast<std::size_t>(std::round(focusingEnergy * 1e6));
 
-    meanAbsMoms[fEnergyKey] += track.absoluteMomentum();
-    mean2AbsMoms[fEnergyKey] +=
-        track.absoluteMomentum() * track.absoluteMomentum();
+    // The focusing energy term uses the momentum at the primary reference
+    // surface, tracks that missed it only enter the chi2
+    if (track.nReferenceSurfaces() == 0 || !track.referenceSurfaceReached(0)) {
+      continue;
+    }
+    double absMom = track.createParametersAtReference(0).absoluteMomentum();
+    meanAbsMoms[fEnergyKey] += absMom;
+    mean2AbsMoms[fEnergyKey] += absMom * absMom;
     fEnergyCount[fEnergyKey]++;
   }
   for (auto [fEnergyKey, meanAbsMom] : meanAbsMoms) {

@@ -460,7 +460,7 @@ int main() {
   alignmentFunctionCfg.detector = detector.get();
   alignmentFunctionCfg.magneticField = field;
   alignmentFunctionCfg.kfExtensions = alignmentExtensions;
-  alignmentFunctionCfg.kfReferenceSurface = trackingRefSurface.get();
+  alignmentFunctionCfg.kfReferenceSurfaces = {trackingRefSurface.get()};
   alignmentFunctionCfg.alignmentMask = alignmentMask;
   alignmentFunctionCfg.trackParametersEstimator = trackParametersEstimator;
 
@@ -567,7 +567,7 @@ int main() {
       .nKFIterations =
           getEntrySizeT("E320KFTrackFittingAlgorithm", "nKFIterations"),
       .kfExtensions = kfExtensions,
-      .referenceSurface = trackingRefSurface.get(),
+      .referenceSurfaces = {trackingRefSurface.get()},
       .mctxMagneticFields =
           getEntryBool("E320KFTrackFittingAlgorithm", "mctxMagneticFields")};
 

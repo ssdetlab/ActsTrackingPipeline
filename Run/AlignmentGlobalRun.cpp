@@ -522,7 +522,7 @@ int main() {
   alignmentFunctionCfg.magneticField = field;
   alignmentFunctionCfg.alignmentStore = aStore;
   alignmentFunctionCfg.kfExtensions = alignmentExtensions;
-  alignmentFunctionCfg.kfReferenceSurface = trackingRefSurface.get();
+  alignmentFunctionCfg.kfReferenceSurfaces = {trackingRefSurface.get()};
   alignmentFunctionCfg.maxKFSteps =
       getEntrySizeT("E320MinuitGlobalAlignmentFunction", "maxKFSteps");
   alignmentFunctionCfg.kfStepTolerance =
@@ -643,7 +643,7 @@ int main() {
       .nKFIterations =
           getEntrySizeT("E320KFTrackFittingAlgorithm", "nKFIterations"),
       .kfExtensions = kfExtensions,
-      .referenceSurface = trackingRefSurface.get(),
+      .referenceSurfaces = {trackingRefSurface.get()},
       .mctxMagneticFields =
           getEntryBool("E320KFTrackFittingAlgorithm", "mctxMagneticFields")};
 
