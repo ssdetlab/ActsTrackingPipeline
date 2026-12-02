@@ -213,8 +213,8 @@ int main() {
 
   // --------------------------------------------------------------
   // Reference surfaces
-  double halfX = std::numeric_limits<double>::max();
-  double halfY = std::numeric_limits<double>::max();
+  double refSurfaceHalfX = goInst.worldHalfLong;
+  double refSurfaceHalfY = goInst.worldHalfShort;
 
   Acts::RotationMatrix3 refSurfToWorldRotationX =
       Acts::AngleAxis3(goInst.toWorldAngleX, Acts::Vector3::UnitX())
@@ -226,6 +226,7 @@ int main() {
       Acts::AngleAxis3(goInst.toWorldAngleZ, Acts::Vector3::UnitZ())
           .toRotationMatrix();
 
+  // Seeding reference surface
   Acts::Transform3 seedingRefSurfTransform = Acts::Transform3::Identity();
   seedingRefSurfTransform.translation() =
       // Acts::Vector3(goInst.ipTcDistance - 0.1_mm, 0, 0);
@@ -234,32 +235,53 @@ int main() {
   seedingRefSurfTransform.rotate(refSurfToWorldRotationX);
   seedingRefSurfTransform.rotate(refSurfToWorldRotationY);
   seedingRefSurfTransform.rotate(refSurfToWorldRotationZ);
-
   auto seedingRefSurface = Acts::Surface::makeShared<Acts::PlaneSurface>(
       seedingRefSurfTransform,
-      std::make_shared<Acts::RectangleBounds>(halfX, halfY));
-
+      std::make_shared<Acts::RectangleBounds>(refSurfaceHalfX, refSurfaceHalfY));
   Acts::GeometryIdentifier seedingRefSurfaceGeoId;
   seedingRefSurfaceGeoId.setExtra(1);
   seedingRefSurface->assignGeometryId(seedingRefSurfaceGeoId);
 
-  Acts::Transform3 trackingRefSurfTransform = Acts::Transform3::Identity();
-  trackingRefSurfTransform.translation() =
+  // Tracking reference surfaces
+  Acts::Transform3 trackingRefSurf1Transform = Acts::Transform3::Identity();
+  trackingRefSurf1Transform.translation() =
       Acts::Vector3(goInst.ipSurfaceCenterPrimary, 0, 0);
-  // Acts::Vector3(
-  //     goInst.dipoleCenterPrimary + goInst.dipoleHalfPrimary + 0.01_mm, 0,
-  //     0);
-  trackingRefSurfTransform.rotate(refSurfToWorldRotationX);
-  trackingRefSurfTransform.rotate(refSurfToWorldRotationY);
-  trackingRefSurfTransform.rotate(refSurfToWorldRotationZ);
+  trackingRefSurf1Transform.rotate(refSurfToWorldRotationX);
+  trackingRefSurf1Transform.rotate(refSurfToWorldRotationY);
+  trackingRefSurf1Transform.rotate(refSurfToWorldRotationZ);
+  auto trackingRefSurface1 = Acts::Surface::makeShared<Acts::PlaneSurface>(
+      trackingRefSurf1Transform,
+      std::make_shared<Acts::RectangleBounds>(refSurfaceHalfX, refSurfaceHalfY));
+  Acts::GeometryIdentifier trackingRefSurface1GeoId;
+  trackingRefSurface1GeoId.setExtra(1);
+  trackingRefSurface1->assignGeometryId(trackingRefSurface1GeoId);
 
-  auto trackingRefSurface = Acts::Surface::makeShared<Acts::PlaneSurface>(
-      trackingRefSurfTransform,
-      std::make_shared<Acts::RectangleBounds>(halfX, halfY));
+  Acts::Transform3 trackingRefSurf2Transform = Acts::Transform3::Identity();
+  trackingRefSurf2Transform.translation() = Acts::Vector3(
+      goInst.xCorrectorCenterPrimary - goInst.xCorrectorHalfPrimary - 0.01_mm,
+      0, 0);
+  trackingRefSurf2Transform.rotate(refSurfToWorldRotationX);
+  trackingRefSurf2Transform.rotate(refSurfToWorldRotationY);
+  trackingRefSurf2Transform.rotate(refSurfToWorldRotationZ);
+  auto trackingRefSurface2 = Acts::Surface::makeShared<Acts::PlaneSurface>(
+      trackingRefSurf2Transform,
+      std::make_shared<Acts::RectangleBounds>(refSurfaceHalfX, refSurfaceHalfY));
+  Acts::GeometryIdentifier trackingRefSurface2GeoId;
+  trackingRefSurface2GeoId.setExtra(2);
+  trackingRefSurface2->assignGeometryId(trackingRefSurface2GeoId);
 
-  Acts::GeometryIdentifier trackingRefSurfaceGeoId;
-  trackingRefSurfaceGeoId.setExtra(2);
-  trackingRefSurface->assignGeometryId(trackingRefSurfaceGeoId);
+  Acts::Transform3 trackingRefSurf3Transform = Acts::Transform3::Identity();
+  trackingRefSurf3Transform.translation() = Acts::Vector3(
+      goInst.dipoleCenterPrimary + goInst.dipoleHalfPrimary + 0.01_mm, 0, 0);
+  trackingRefSurf3Transform.rotate(refSurfToWorldRotationX);
+  trackingRefSurf3Transform.rotate(refSurfToWorldRotationY);
+  trackingRefSurf3Transform.rotate(refSurfToWorldRotationZ);
+  auto trackingRefSurface3 = Acts::Surface::makeShared<Acts::PlaneSurface>(
+      trackingRefSurf3Transform,
+      std::make_shared<Acts::RectangleBounds>(refSurfaceHalfX, refSurfaceHalfY));
+  Acts::GeometryIdentifier trackingRefSurface3GeoId;
+  trackingRefSurface3GeoId.setExtra(3);
+  trackingRefSurface3->assignGeometryId(trackingRefSurface3GeoId);
 
   // --------------------------------------------------------------
   // Event reading
@@ -493,7 +515,9 @@ int main() {
       .nKFIterations =
           getEntrySizeT("KFTrackFittingAlgorithm", "nKFIterations"),
       .kfExtensions = kfExtensions,
-      .referenceSurfaces = {trackingRefSurface.get()},
+      .referenceSurfaces = {trackingRefSurface1.get(),
+                            trackingRefSurface2.get(),
+                            trackingRefSurface3.get()},
       .mctxMagneticFields =
           getEntryBool("KFTrackFittingAlgorithm", "mctxMagneticFields")};
 
