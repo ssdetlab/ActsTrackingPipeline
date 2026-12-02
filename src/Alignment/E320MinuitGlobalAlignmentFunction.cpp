@@ -61,6 +61,7 @@ operator()(const std::vector<double>& pars) const {
   auto propOptions = KFFitterPropagatorOptions(m_opt.gctx, m_opt.mctx);
   propOptions.maxSteps = m_opt.functionCfg.maxKFSteps;
   propOptions.stepping.stepTolerance = m_opt.functionCfg.kfStepTolerance;
+  propOptions.stepping.maxStepSize = m_opt.functionCfg.kfMaxStepSize;
 
   auto kfOptions = Acts::KalmanFitterOptions(
       m_opt.gctx, m_opt.mctx, m_opt.cctx, m_opt.functionCfg.kfExtensions,

@@ -527,6 +527,9 @@ int main() {
       getEntrySizeT("E320MinuitGlobalAlignmentFunction", "maxKFSteps");
   alignmentFunctionCfg.kfStepTolerance =
       getEntryDouble("E320MinuitGlobalAlignmentFunction", "kfStepTolerance");
+  alignmentFunctionCfg.kfMaxStepSize =
+      getEntryDouble("E320MinuitGlobalAlignmentFunction", "kfMaxStepSize") *
+      1_mm;
   alignmentFunctionCfg.nKFIterations =
       getEntrySizeT("E320MinuitGlobalAlignmentFunction", "nKFIterations");
   alignmentFunctionCfg.trackParametersEstimator = trackParametersEstimator;
@@ -640,6 +643,8 @@ int main() {
       .maxSteps = getEntrySizeT("E320KFTrackFittingAlgorithm", "maxSteps"),
       .stepTolerance =
           getEntryDouble("E320KFTrackFittingAlgorithm", "stepTolerance"),
+      .maxStepSize =
+          getEntryDouble("E320KFTrackFittingAlgorithm", "maxStepSize") * 1_mm,
       .nKFIterations =
           getEntrySizeT("E320KFTrackFittingAlgorithm", "nKFIterations"),
       .kfExtensions = kfExtensions,
