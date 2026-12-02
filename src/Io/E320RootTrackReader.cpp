@@ -235,7 +235,15 @@ E320::E320RootTrackReader::E320RootTrackReader(const Config& config,
                            &m_boundTrackParametersGuess);
   m_tree->SetBranchAddress("boundTrackCovGuess", &m_boundTrackCovGuess);
 
-  // KF predicted bound track parameters
+  // Geometry ids (extra) of the track reference surfaces
+  m_tree->SetBranchAddress("referenceSurfaceGeometryIds",
+                           &m_referenceSurfaceGeometryIds);
+
+  // Whether the track reached the reference surfaces
+  m_tree->SetBranchAddress("referenceSurfaceReached",
+                           &m_referenceSurfaceReached);
+
+  // KF predicted bound track parameters at the reference surfaces
   m_tree->SetBranchAddress("boundTrackParametersEst",
                            &m_boundTrackParametersEst);
   m_tree->SetBranchAddress("boundTrackCovEst", &m_boundTrackCovEst);
@@ -246,10 +254,10 @@ E320::E320RootTrackReader::E320RootTrackReader(const Config& config,
   // Initial guess of the vertex at the IP
   m_tree->SetBranchAddress("vertexGuess", &m_vertexGuess);
 
-  // KF predicted momentum at the IP
+  // KF predicted momentum at the reference surfaces
   m_tree->SetBranchAddress("originMomentumEst", &m_originMomentumEst);
 
-  // KF predicted vertex at the IP
+  // KF predicted vertex at the reference surfaces
   m_tree->SetBranchAddress("vertexEst", &m_vertexEst);
 
   // Chi2 of the track with respect ot the measurement
@@ -379,16 +387,28 @@ ProcessCode E320::E320RootTrackReader::read(const AlgorithmContext& ctx) {
         m_chi2Smoothed > constraints.maxSmoothedChi2) {
       continue;
     }
-    if (m_vertexEst->Y() < constraints.minVertexEstLong ||
-        m_vertexEst->Y() > constraints.maxVertexEstLong) {
+
+    // The estimated track parameters are taken at the primary reference
+    // surface, the tracks that missed it are skipped
+    if (m_referenceSurfaceReached->empty() ||
+        !m_referenceSurfaceReached->at(0)) {
       continue;
     }
-    if (m_vertexEst->Z() < constraints.minVertexEstShort ||
-        m_vertexEst->Z() > constraints.maxVertexEstShort) {
+    const TVector3& primaryVertexEst = m_vertexEst->at(0);
+    const TLorentzVector& primaryOriginMomentumEst =
+        m_originMomentumEst->at(0);
+    const TMatrixD& primaryBoundTrackCovEst = m_boundTrackCovEst->at(0);
+
+    if (primaryVertexEst.Y() < constraints.minVertexEstLong ||
+        primaryVertexEst.Y() > constraints.maxVertexEstLong) {
       continue;
     }
-    if (m_originMomentumEst->P() < constraints.minAbsMomentumEst ||
-        m_originMomentumEst->P() > constraints.maxAbsMomentumEst) {
+    if (primaryVertexEst.Z() < constraints.minVertexEstShort ||
+        primaryVertexEst.Z() > constraints.maxVertexEstShort) {
+      continue;
+    }
+    if (primaryOriginMomentumEst.P() < constraints.minAbsMomentumEst ||
+        primaryOriginMomentumEst.P() > constraints.maxAbsMomentumEst) {
       continue;
     }
 
@@ -470,7 +490,7 @@ ProcessCode E320::E320RootTrackReader::read(const AlgorithmContext& ctx) {
     for (std::size_t i = 0; i < Acts::eBoundSize; i++) {
       for (std::size_t j = 0; j < Acts::eBoundSize; j++) {
         originCovGuess(i, j) = (*m_boundTrackCovGuess)(i, j);
-        originCovEst(i, j) = (*m_boundTrackCovEst)(i, j);
+        originCovEst(i, j) = primaryBoundTrackCovEst(i, j);
       }
     }
 
@@ -555,17 +575,17 @@ ProcessCode E320::E320RootTrackReader::read(const AlgorithmContext& ctx) {
                                       originCovGuess, hypothesis);
 
     // Estimated track parameters
-    Acts::Vector4 vertexEst(m_vertexEst->X(), m_vertexEst->Y(),
-                            m_vertexEst->Z(), 0);
-    Acts::Vector3 ipDirectionEst(m_originMomentumEst->X(),
-                                 m_originMomentumEst->Y(),
-                                 m_originMomentumEst->Z());
+    Acts::Vector4 vertexEst(primaryVertexEst.X(), primaryVertexEst.Y(),
+                            primaryVertexEst.Z(), 0);
+    Acts::Vector3 ipDirectionEst(primaryOriginMomentumEst.X(),
+                                 primaryOriginMomentumEst.Y(),
+                                 primaryOriginMomentumEst.Z());
     ipDirectionEst.normalize();
 
     seedsEst.emplace_back(trackSourceLinkIndices, trackParametersEst.size(),
                           static_cast<int>(seedsEst.size()), m_xCount);
     trackParametersEst.emplace_back(vertexEst, ipDirectionEst,
-                                    m_charge / m_originMomentumEst->P(),
+                                    m_charge / primaryOriginMomentumEst.P(),
                                     originCovEst, hypothesis);
   }
 
