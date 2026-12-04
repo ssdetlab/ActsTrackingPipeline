@@ -497,8 +497,11 @@ int main() {
   alignmentFunctionCfg.kfMaxStepSize =
       getEntryDouble("E320MinuitGlobalAlignmentFunction", "kfMaxStepSize") *
       1_mm;
-  alignmentFunctionCfg.nKFIterations =
-      getEntrySizeT("E320MinuitGlobalAlignmentFunction", "nKFIterations");
+  alignmentFunctionCfg.nMaxKFIterations =
+      getEntrySizeT("E320MinuitGlobalAlignmentFunction", "nMaxKFIterations");
+  alignmentFunctionCfg.kfQOverPTolerance =
+      getEntryDouble("E320MinuitGlobalAlignmentFunction", "kfQOverPTolerance") *
+      1_e / 1_GeV;
   alignmentFunctionCfg.trackParametersEstimator = trackParametersEstimator;
   alignmentFunctionCfg.initialPars = initialAlignmentPars;
   alignmentFunctionCfg.initialParSteps = initialAlignmentParSteps;
@@ -612,8 +615,11 @@ int main() {
           getEntryDouble("E320KFTrackFittingAlgorithm", "stepTolerance"),
       .maxStepSize =
           getEntryDouble("E320KFTrackFittingAlgorithm", "maxStepSize") * 1_mm,
-      .nKFIterations =
-          getEntrySizeT("E320KFTrackFittingAlgorithm", "nKFIterations"),
+      .nMaxKFIterations =
+          getEntrySizeT("E320KFTrackFittingAlgorithm", "nMaxKFIterations"),
+      .qOverPTolerance =
+          getEntryDouble("E320KFTrackFittingAlgorithm", "qOverPTolerance") *
+          1_e / 1_GeV,
       .kfExtensions = kfExtensions,
       .referenceSurfaces = {trackingRefSurface.get()},
       .mctxMagneticFields =

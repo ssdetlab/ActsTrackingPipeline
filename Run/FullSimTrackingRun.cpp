@@ -528,8 +528,11 @@ int main() {
           getEntryDouble("KFTrackFittingAlgorithm", "stepTolerance"),
       .maxStepSize =
           getEntryDouble("KFTrackFittingAlgorithm", "maxStepSize") * 1_mm,
-      .nKFIterations =
-          getEntrySizeT("KFTrackFittingAlgorithm", "nKFIterations"),
+      .nMaxKFIterations =
+          getEntrySizeT("KFTrackFittingAlgorithm", "nMaxKFIterations"),
+      .qOverPTolerance =
+          getEntryDouble("KFTrackFittingAlgorithm", "qOverPTolerance") * 1_e /
+          1_GeV,
       .kfExtensions = kfExtensions,
       .referenceSurfaces = {trackingRefSurface.get()},
       .mctxMagneticFields =

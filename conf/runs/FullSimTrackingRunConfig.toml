@@ -282,10 +282,13 @@ stepTolerance = 1e-6
 # Maximum step size [mm]
 maxStepSize = 100
 
-# Number of KF iterations. Each iteration after the first one
-# starts from the input track parameters with the q/p of the
-# previous fit
-nKFIterations = 1
+# Maximum number of KF iterations. Each iteration after the first
+# one starts from the input track parameters with the q/p of the
+# previous fit. The track is skipped if the q/p does not converge
+nMaxKFIterations = 1
+
+# Convergence threshold of the q/p in the KF iterations [1/GeV]
+qOverPTolerance = 1e-3
 
 # Flag to read the magnetic field data from the
 # magnetic field context
