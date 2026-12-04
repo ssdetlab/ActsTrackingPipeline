@@ -299,6 +299,9 @@ class E320RootTrackWriter : public IWriter {
   /// HT cell intersections count
   std::size_t m_xCount = 0;
 
+  /// Number of KF iterations until the q/p convergence
+  std::size_t m_nKFIterations = 0;
+
   /// Mutex to protect the tree filling
   std::mutex m_mutex;
 };

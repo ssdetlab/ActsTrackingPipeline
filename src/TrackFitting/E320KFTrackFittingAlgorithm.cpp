@@ -90,6 +90,7 @@ ProcessCode E320::E320KFTrackFittingAlgorithm::execute(
     // covariance are kept from the input track parameters
     Acts::CurvilinearTrackParameters iterParameters = startParameters;
     bool iterationsOk = true;
+    std::size_t nKFIterations = 0;
     for (std::size_t it = 1; it < m_cfg.nMaxKFIterations; it++) {
       auto iterTrackContainerBackend =
           std::make_shared<KFFitterTrackContainerBackend>();
@@ -120,6 +121,7 @@ ProcessCode E320::E320KFTrackFittingAlgorithm::execute(
                             << qOverP.value());
       if (std::abs(iterParameters.qOverP() - qOverP.value()) <
           m_cfg.qOverPTolerance) {
+        nKFIterations = it;
         break;
       }
       if (it == m_cfg.nMaxKFIterations - 1) {
@@ -138,7 +140,7 @@ ProcessCode E320::E320KFTrackFittingAlgorithm::execute(
     if (res.ok()) {
       tracks.emplace_back(trackContainer.size() - 1,
                           candidate.originParametersIndex, idx,
-                          candidate.trackId, candidate.htXCount);
+                          candidate.trackId, candidate.htXCount, nKFIterations);
     }
   }
   tracks.shrink_to_fit();

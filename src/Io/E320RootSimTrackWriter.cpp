@@ -293,6 +293,9 @@ E320::E320RootSimTrackWriter::E320RootSimTrackWriter(const Config& config,
   // HT cell intersections count
   m_tree->Branch("xCount", &m_xCount, bufSize, splitLvl);
 
+  // Number of KF iterations until the q/p convergence
+  m_tree->Branch("nKFIterations", &m_nKFIterations, bufSize, splitLvl);
+
   //------------------------------------------------------------------
   // Initialize the data handles
   m_inputTrackContainer.initialize(m_cfg.inputTrackContainer);
@@ -473,6 +476,9 @@ ProcessCode E320::E320RootSimTrackWriter::write(const AlgorithmContext& ctx) {
 
     // HT cell intersections count
     m_xCount = trackIndices.xCount;
+
+    // Number of KF iterations until the q/p convergence
+    m_nKFIterations = trackIndices.nKFIterations;
 
     // True track hits in the surface frame
     m_trueTrackHitsLocal.clear();
