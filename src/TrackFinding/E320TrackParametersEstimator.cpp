@@ -137,8 +137,7 @@ E320TrackParametersEstimator::estimateParameters(
     absMom = std::abs(dipoleFieldStrength * m_dipoleLength / thetaY);
   }
   if (chi2 > m_cfg.maxChi2) {
-    return Acts::Result<Acts::CurvilinearTrackParameters>::failure(
-        std::error_code());
+    return Result::failure(std::error_code());
   }
 
   const Acts::Vector3& refSurfCenter = m_cfg.referenceSurface->center(gctx);
@@ -165,13 +164,15 @@ E320TrackParametersEstimator::estimateParameters(
   absMom = std::abs(dipoleFieldStrength * m_dipoleLength / thetaY);
 
   if (m_cfg.propDirection == PropagationDirection::forward) {
-    return Acts::CurvilinearTrackParameters(
-        vertex, newDir, m_particleCharge / absMom, m_cfg.originCov,
-        Acts::ParticleHypothesis::electron());
+    return FitResult{Acts::CurvilinearTrackParameters(
+                         vertex, newDir, m_particleCharge / absMom,
+                         m_cfg.originCov, Acts::ParticleHypothesis::electron()),
+                     chi2};
   } else {
-    return Acts::CurvilinearTrackParameters(
-        vertex, -newDir, m_particleCharge / absMom, m_cfg.originCov,
-        Acts::ParticleHypothesis::electron());
+    return FitResult{Acts::CurvilinearTrackParameters(
+                         vertex, -newDir, m_particleCharge / absMom,
+                         m_cfg.originCov, Acts::ParticleHypothesis::electron()),
+                     chi2};
   }
 }
 

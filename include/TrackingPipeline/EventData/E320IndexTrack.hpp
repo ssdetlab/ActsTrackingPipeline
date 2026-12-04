@@ -20,6 +20,8 @@ struct E320IndexTrack {
   /// Number of KF iterations until the q/p convergence,
   /// zero if the KF iterations are disabled
   std::size_t nKFIterations;
+  /// Chi2 of the GX2 fit of the parameters estimation
+  double gx2fChi2;
 };
 
 /// @brief collection of Tracks

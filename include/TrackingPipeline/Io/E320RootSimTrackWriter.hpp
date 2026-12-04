@@ -315,6 +315,9 @@ class E320RootSimTrackWriter : public IWriter {
   /// Number of KF iterations until the q/p convergence
   std::size_t m_nKFIterations = 0;
 
+  /// Chi2 of the GX2 fit of the parameters estimation
+  double m_gx2fChi2 = 0;
+
   /// Mutex to protect the tree filling
   std::mutex m_mutex;
 };

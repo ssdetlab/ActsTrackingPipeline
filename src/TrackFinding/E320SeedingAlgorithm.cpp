@@ -110,8 +110,8 @@ ProcessCode E320SeedingAlgorithm::execute(const AlgorithmContext& ctx) const {
 
         outSeeds.emplace_back(std::move(sourceLinksIdxs),
                               outTrackParameters.size(), outSeeds.size(),
-                              xCount);
-        outTrackParameters.push_back(trackParametersResult.value());
+                              xCount, trackParametersResult.value().chi2);
+        outTrackParameters.push_back(trackParametersResult.value().parameters);
       }
     }
   }
