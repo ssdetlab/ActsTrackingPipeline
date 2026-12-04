@@ -37,9 +37,12 @@ class E320KFTrackFittingAlgorithm : public IAlgorithm {
     double stepTolerance;
     /// Maximum step size
     double maxStepSize;
-    /// Number of KF iterations. Each iteration after the first one starts
-    /// from the input track parameters with the q/p of the previous fit
-    std::size_t nKFIterations;
+    /// Maximum number of KF iterations. Each iteration after the first one
+    /// starts from the input track parameters with the q/p of the previous
+    /// fit. The track is skipped if the q/p does not converge
+    std::size_t nMaxKFIterations;
+    /// Convergence threshold of the q/p in the KF iterations
+    double qOverPTolerance;
     /// KF extensions
     KFFitterExtensions kfExtensions;
     /// Reference surfaces, the first one is the primary reference surface

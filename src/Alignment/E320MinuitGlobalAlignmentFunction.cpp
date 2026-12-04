@@ -3,6 +3,7 @@
 #include "Acts/Definitions/Algebra.hpp"
 #include "Acts/Utilities/Logger.hpp"
 
+#include <cmath>
 #include <cstddef>
 #include <memory>
 #include <optional>
@@ -164,7 +165,7 @@ operator()(const std::vector<double>& pars) const {
     // covariance are kept from the estimated track parameters
     auto iterParameters = sParameters;
     bool iterationsOk = true;
-    for (std::size_t it = 1; it < m_opt.functionCfg.nKFIterations; it++) {
+    for (std::size_t it = 1; it < m_opt.functionCfg.nMaxKFIterations; it++) {
       Acts::TrackContainer iterTracks{Acts::VectorTrackContainer{},
                                       Acts::VectorMultiTrajectory{}};
       auto iterRes = m_opt.fitter->fit(sls.begin(), sls.end(), iterParameters,
@@ -183,6 +184,13 @@ operator()(const std::vector<double>& pars) const {
       if (!qOverP.has_value()) {
         iterationsOk = false;
         break;
+      }
+      if (std::abs(iterParameters.qOverP() - qOverP.value()) <
+          m_opt.functionCfg.kfQOverPTolerance) {
+        break;
+      }
+      if (it == m_opt.functionCfg.nMaxKFIterations - 1) {
+        iterationsOk = false;
       }
       iterParameters.parameters()[Acts::eBoundQOverP] = qOverP.value();
     }

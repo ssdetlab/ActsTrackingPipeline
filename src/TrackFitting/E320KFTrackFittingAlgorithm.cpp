@@ -2,6 +2,7 @@
 
 #include "Acts/Utilities/Logger.hpp"
 
+#include <cmath>
 #include <cstddef>
 #include <optional>
 #include <vector>
@@ -89,7 +90,7 @@ ProcessCode E320::E320KFTrackFittingAlgorithm::execute(
     // covariance are kept from the input track parameters
     Acts::CurvilinearTrackParameters iterParameters = startParameters;
     bool iterationsOk = true;
-    for (std::size_t it = 1; it < m_cfg.nKFIterations; it++) {
+    for (std::size_t it = 1; it < m_cfg.nMaxKFIterations; it++) {
       auto iterTrackContainerBackend =
           std::make_shared<KFFitterTrackContainerBackend>();
       auto iterTrackStateContainer = std::make_shared<KFFitterTrajectory>();
@@ -117,6 +118,13 @@ ProcessCode E320::E320KFTrackFittingAlgorithm::execute(
       ACTS_VERBOSE("Track " << candidate.trackId << " iteration " << it
                             << ": q/p " << iterParameters.qOverP() << " -> "
                             << qOverP.value());
+      if (std::abs(iterParameters.qOverP() - qOverP.value()) <
+          m_cfg.qOverPTolerance) {
+        break;
+      }
+      if (it == m_cfg.nMaxKFIterations - 1) {
+        iterationsOk = false;
+      }
       iterParameters.parameters()[Acts::eBoundQOverP] = qOverP.value();
     }
     if (!iterationsOk) {
