@@ -86,7 +86,7 @@ ProcessCode TryAllSeedingAlgorithm::execute(const AlgorithmContext& ctx) const {
 
       outSeeds.emplace_back(std::move(sourceLinksIdxs),
                             outTrackParameters.size(), outSeeds.size());
-      outTrackParameters.push_back(trackParametersResult.value());
+      outTrackParameters.push_back(trackParametersResult.value().parameters);
     }
   }
   outSeeds.shrink_to_fit();

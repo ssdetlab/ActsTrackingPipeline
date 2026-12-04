@@ -140,7 +140,8 @@ ProcessCode E320::E320KFTrackFittingAlgorithm::execute(
     if (res.ok()) {
       tracks.emplace_back(trackContainer.size() - 1,
                           candidate.originParametersIndex, idx,
-                          candidate.trackId, candidate.htXCount, nKFIterations);
+                          candidate.trackId, candidate.htXCount, nKFIterations,
+                          candidate.gx2fChi2);
     }
   }
   tracks.shrink_to_fit();

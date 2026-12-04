@@ -67,7 +67,8 @@ AlignmentFunction::AlignmentResult ActsAlignmentFunction::operator()(
               ->estimateParameters(gctx, mctxCurrent, candidateSourceLinks,
                                    originParameters.direction(),
                                    originParameters.position(gctx))
-              .value();
+              .value()
+              .parameters;
     }
   }
 

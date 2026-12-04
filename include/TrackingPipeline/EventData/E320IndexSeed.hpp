@@ -16,6 +16,8 @@ struct E320IndexSeed {
   int trackId;
   /// Number of HT cell intersection counts
   std::size_t htXCount;
+  /// Chi2 of the GX2 fit of the parameters estimation
+  double gx2fChi2;
 };
 
 /// @brief collection of Seeds

@@ -25,8 +25,7 @@ StraightLineTrackParametersEstimator::estimateParameters(
                                    newPoint, newDir, newCov);
   }
   if (chi2 > m_cfg.maxChi2) {
-    return Acts::Result<Acts::CurvilinearTrackParameters>::failure(
-        std::error_code());
+    return Result::failure(std::error_code());
   }
 
   const Acts::Vector3& refSurfCenter = m_cfg.referenceSurface->center(gctx);
@@ -39,7 +38,8 @@ StraightLineTrackParametersEstimator::estimateParameters(
   Acts::Vector3 vertex3 = newPoint + newDir * dVertex;
   Acts::Vector4 vertex(vertex3.x(), vertex3.y(), vertex3.z(), 0);
 
-  return Acts::CurvilinearTrackParameters(
-      vertex, newDir, m_cfg.charge / m_cfg.absMomentum, m_cfg.originCov,
-      m_cfg.particleHypothesis);
+  return FitResult{Acts::CurvilinearTrackParameters(
+                       vertex, newDir, m_cfg.charge / m_cfg.absMomentum,
+                       m_cfg.originCov, m_cfg.particleHypothesis),
+                   chi2};
 }

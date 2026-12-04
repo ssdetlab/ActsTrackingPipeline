@@ -53,7 +53,8 @@ class E320TrackParametersEstimator : public ITrackParametersEstimator {
   /// @param dir initial guess for the track direction
   /// @param point initial guess for the track passing point
   ///
-  /// @return esimtated track parameters in a Result wrapper
+  /// @return esimtated track parameters and the GX2 fit chi2
+  /// in a Result wrapper
   Result estimateParameters(const Acts::GeometryContext& gctx,
                             const Acts::MagneticFieldContext& mctx,
                             const SourceLinkContainer& sourceLinkContainer,

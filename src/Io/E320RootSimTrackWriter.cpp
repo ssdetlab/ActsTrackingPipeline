@@ -296,6 +296,9 @@ E320::E320RootSimTrackWriter::E320RootSimTrackWriter(const Config& config,
   // Number of KF iterations until the q/p convergence
   m_tree->Branch("nKFIterations", &m_nKFIterations, bufSize, splitLvl);
 
+  // Chi2 of the GX2 fit of the parameters estimation
+  m_tree->Branch("gx2fChi2", &m_gx2fChi2, bufSize, splitLvl);
+
   //------------------------------------------------------------------
   // Initialize the data handles
   m_inputTrackContainer.initialize(m_cfg.inputTrackContainer);
@@ -479,6 +482,9 @@ ProcessCode E320::E320RootSimTrackWriter::write(const AlgorithmContext& ctx) {
 
     // Number of KF iterations until the q/p convergence
     m_nKFIterations = trackIndices.nKFIterations;
+
+    // Chi2 of the GX2 fit of the parameters estimation
+    m_gx2fChi2 = trackIndices.gx2fChi2;
 
     // True track hits in the surface frame
     m_trueTrackHitsLocal.clear();

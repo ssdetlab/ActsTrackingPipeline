@@ -135,7 +135,8 @@ E320::E320MinuitLocalAlignmentFunction::MinuitAlignmentFunctionImpl::operator()(
             ->estimateParameters(m_opt.gctx, mctxCurrent, candidateSourceLinks,
                                  originParameters.direction(),
                                  originParameters.position(m_opt.gctx))
-            .value());
+            .value()
+            .parameters);
   }
 
   // Run the KF fit
@@ -311,7 +312,8 @@ E320::E320MinuitLocalAlignmentFunction::operator()(
             ->estimateParameters(gctx, mctxCurrent, candidateSourceLinks,
                                  originParameters.direction(),
                                  originParameters.position(gctx))
-            .value());
+            .value()
+            .parameters);
   }
 
   // Store aligned transforms
