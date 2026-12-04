@@ -17,6 +17,9 @@ struct E320IndexTrack {
   int trackId;
   /// Number of HT cell intersection counts
   std::size_t xCount;
+  /// Number of KF iterations until the q/p convergence,
+  /// zero if the KF iterations are disabled
+  std::size_t nKFIterations;
 };
 
 /// @brief collection of Tracks

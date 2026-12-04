@@ -255,6 +255,9 @@ E320::E320RootTrackWriter::E320RootTrackWriter(const Config& config,
   // HT cell intersections count
   m_tree->Branch("xCount", &m_xCount, bufSize, splitLvl);
 
+  // Number of KF iterations until the q/p convergence
+  m_tree->Branch("nKFIterations", &m_nKFIterations, bufSize, splitLvl);
+
   //------------------------------------------------------------------
   // Initialize the data handles
   m_inputTrackContainer.initialize(m_cfg.inputTrackContainer);
@@ -435,6 +438,9 @@ ProcessCode E320::E320RootTrackWriter::write(const AlgorithmContext& ctx) {
 
     // HT cell intersections count
     m_xCount = trackIndices.xCount;
+
+    // Number of KF iterations until the q/p convergence
+    m_nKFIterations = trackIndices.nKFIterations;
 
     // Measurement hits in the surface frame
     m_trackHitsLocal.clear();
