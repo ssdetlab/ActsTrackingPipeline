@@ -354,6 +354,8 @@ int main() {
   readerCfg.maxClusterSize =
       getEntrySizeT("E320RootDataReader", "maxClusterSize");
   readerCfg.backwards = getEntryBool("E320RootDataReader", "backwards");
+  readerCfg.beamEnergy =
+      getEntryDouble("E320RootDataReader", "beamEnergy") * 1_GeV;
   // readerCfg.minGeoId = goInst.tcParameters.front().geoId;
   readerCfg.minGeoId = goInst.ipSurfaceParameters.geoId;
   readerCfg.maxGeoId = goInst.tcParameters.back().geoId;
