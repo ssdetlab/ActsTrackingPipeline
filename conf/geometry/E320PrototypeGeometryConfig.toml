@@ -80,7 +80,7 @@ ipSurfaceHalfY = 2000
 ipSurfaceThickness = 1
 
 # Surface placement [mm]
-ipSurfaceCenterPrimary = 0
+ipSurfaceCenterPrimary = -500
 # ipSurfaceCenterPrimary = 12635.8
 # ipSurfaceCenterPrimary = 16624.4
 ipSurfaceCenterLong = 0
@@ -214,15 +214,15 @@ quad1HalfPrimary = 486.664
 quad2HalfPrimary = 486.664
 quad3HalfPrimary = 486.664
 
-quad0HalfLong = 500
-quad1HalfLong = 500
-quad2HalfLong = 500
-quad3HalfLong = 500
+quad0HalfLong = 2000
+quad1HalfLong = 2000
+quad2HalfLong = 2000
+quad3HalfLong = 2000
 
-quad0HalfShort = 500
-quad1HalfShort = 500
-quad2HalfShort = 500
-quad3HalfShort = 500
+quad0HalfShort = 2000
+quad1HalfShort = 2000
+quad2HalfShort = 2000
+quad3HalfShort = 2000
 
 # Placement [mm]
 quad0CenterPrimary = -1900
@@ -230,15 +230,15 @@ quad1CenterPrimary = 4157
 quad2CenterPrimary = 6382
 quad3CenterPrimary = 8606
 
-quad0CenterLong = 0.056
-quad1CenterLong = -0.055
-quad2CenterLong = -0.164
-quad3CenterLong = 0.042
+quad0CenterLong = 0.0
+quad1CenterLong = -0.194
+quad2CenterLong = -0.253
+quad3CenterLong = -0.146
 
-quad0CenterShort = -1.821
-quad1CenterShort = -3.5
-quad2CenterShort = -2.642
-quad3CenterShort = -3.546
+quad0CenterShort = 0.0
+quad1CenterShort = -3.429
+quad2CenterShort = -2.633
+quad3CenterShort = -3.601
 
 # Rotation [mrad]
 quad0Pitch = 0
@@ -252,17 +252,91 @@ quad2Yaw = 0
 quad3Yaw = 0
 
 # Quad gradients [T/m]
-# quad1Gradient = 0  # Test
-quad1Gradient = -2.406  # 2.0 GeV
-# quad1Gradient = -4.36  # 3.5 GeV
+# # quad1Gradient = 0  # Test
+# quad1Gradient = -2.406  # 2.0 GeV
+# # quad1Gradient = -4.36  # 3.5 GeV
+# 
+# # quad2Gradient = 0  # Test
+# quad2Gradient = 3.565  # 2.0 GeV
+# # quad2Gradient = 6.46  # 3.5 GeV
+# 
+# # quad3Gradient = 0  # Test
+# quad3Gradient = -2.406  # 2.0 GeV
+# # quad3Gradient = -4.36  # 3.5 GeV
 
-# quad2Gradient = 0  # Test
-quad2Gradient = 3.565  # 2.0 GeV
-# quad2Gradient = 6.46  # 3.5 GeV
+##################################################
+# SM quad scan
 
-# quad3Gradient = 0  # Test
-quad3Gradient = -2.406  # 2.0 GeV
-# quad3Gradient = -4.36  # 3.5 GeV
+quad1Gradient = -16.75
+quad2Gradient = 15.19
+quad3Gradient = -4.00
+
+# quad1Gradient = -16.55
+# quad2Gradient = 15.72
+# quad3Gradient = -5.00
+ 
+# quad1Gradient = -16.25
+# quad2Gradient = 16.18
+# quad3Gradient = -6.00
+ 
+# quad1Gradient = -15.99
+# quad2Gradient = 16.45
+# quad3Gradient = -6.64
+ 
+# quad1Gradient = -14.99
+# quad2Gradient = 16.98
+# quad3Gradient = -8.24
+ 
+# quad1Gradient = -14.00
+# quad2Gradient = 17.16
+# quad3Gradient = -9.19
+ 
+# quad1Gradient = -12.99
+# quad2Gradient = 17.19
+# quad3Gradient = -9.83
+ 
+# quad1Gradient = -12.00
+# quad2Gradient = 17.13
+# quad3Gradient = -10.28
+ 
+# quad1Gradient = -11.00
+# quad2Gradient = 17.01
+# quad3Gradient = -10.62
+ 
+# quad1Gradient = -9.99
+# quad2Gradient = 16.85
+# quad3Gradient = -10.88
+ 
+# quad1Gradient = -8.99
+# quad2Gradient = 16.65
+# quad3Gradient = -11.08
+ 
+# quad1Gradient = -8.00
+# quad2Gradient = 16.42
+# quad3Gradient = -11.24
+ 
+# quad1Gradient = -7.00
+# quad2Gradient = 16.16
+# quad3Gradient = -11.36
+ 
+# quad1Gradient = -6.0
+# quad2Gradient = 15.87
+# quad3Gradient = -11.45
+ 
+# quad1Gradient = -5.00
+# quad2Gradient = 15.55
+# quad3Gradient = -11.52
+ 
+# quad1Gradient = -4.00
+# quad2Gradient = 15.21
+# quad3Gradient = -11.57
+
+##################################################
+# Dainel E-scan
+
+# quad1Gradient = -4.63
+# quad2Gradient = 7.22
+# quad3Gradient = -4.63
 
 # quad1Gradient = -4.63
 # quad2Gradient = 7.22
@@ -291,9 +365,10 @@ quad3Gradient = -2.406  # 2.0 GeV
 # quad1Gradient = -18.53
 # quad2Gradient = 28.91
 # quad3Gradient = -18.53
+##################################################
 
 # Quad triplet focusing energy [GeV]
-quadTripletFocusingEnergy = 2.0
+quadTripletFocusingEnergy = 1.93
 
 # Quad triplet object Z [mm]
 quadTripletObjectZ = 0
@@ -333,9 +408,8 @@ xCorrectorCenterShort = 0
 
 # Global alignment 2.0 GeV
 # xCorrectorFieldStrength = -0.01497 # Test
-# xCorrectorFieldStrength = 0.01 # Bottom
-xCorrectorFieldStrength = -0.02 # Center
-# xCorrectorFieldStrength = -0.04 # Top
+xCorrectorFieldStrength = -0.02 # Mid
+# xCorrectorFieldStrength = 0.005 # Bottom
 
 # Global alignment 3.5 GeV
 # xCorrectorFieldStrength = 0.01 # Bottom
@@ -369,7 +443,7 @@ dipoleCenterShort = 0
 # dipoleFieldStrength = -0.1951 # Test
 # dipoleFieldStrength = -0.1751 # Test
 # dipoleFieldStrength = -0.17 # Bottom
-dipoleFieldStrength = -0.18 # Center
+dipoleFieldStrength = -0.2 # Center
 # dipoleFieldStrength = -0.22 # Top
 
 # Global alignment 3.5 GeV
