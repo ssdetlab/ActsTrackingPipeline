@@ -51,7 +51,7 @@ alignmentProvider = true
 skip = 0
 
 # Number of events
-events = 1000
+events = 1e9
 
 # Number of threads
 numThreads = 32
@@ -127,8 +127,7 @@ backwards = true
 nIterations = 2
 
 # Max GX2 chi2 cut
-maxChi2 = 100000000
-# maxChi2 = 100
+maxChi2 = 50
 
 # Propagation direction
 # forward = 0
@@ -211,7 +210,7 @@ outputTrackContainer = "TrackContainer"
 outputTracks = "Tracks"
 
 # Cut on the maximum number of KF steps
-maxSteps = 100000
+maxSteps = 1e3
 
 # Step tolerance
 stepTolerance = 1e-6
@@ -222,7 +221,7 @@ maxStepSize = 100
 # Maximum number of KF iterations. Each iteration after the first
 # one starts from the input track parameters with the q/p of the
 # previous fit. The track is skipped if the q/p does not converge
-nMaxKFIterations = 3
+nMaxKFIterations = 100
 
 # Convergence threshold of the q/p in the KF iterations [1/GeV]
 qOverPTolerance = 1e-3
