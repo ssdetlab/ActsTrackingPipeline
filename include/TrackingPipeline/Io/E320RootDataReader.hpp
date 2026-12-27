@@ -4,6 +4,7 @@
 #include "Acts/Utilities/Logger.hpp"
 
 #include <cstddef>
+#include <memory>
 #include <unordered_map>
 
 #include <RtypesCore.h>
@@ -45,6 +46,51 @@ class E320RootDataReader : public IReader {
   /// @brief Measurement error model enum
   enum MeasurementErrorModel : int { Uniform = 0, Allpix2 = 1 };
 
+  /// @brief Interface for the IP measurement construction
+  /// from the reconstructed beam orbit
+  struct IIPMeasurementBuilder {
+    /// @brief Orbit data at the reference surface
+    struct InputParameters {
+      /// Orbit measurement in the local frame
+      Acts::ActsVector<ExtendedLocalSize> orbitMeasLoc;
+      /// Orbit measurement in the global frame
+      Acts::ActsVector<ExtendedGlobalSize> orbitMeasGlob;
+      /// Orbit fit covariance
+      Acts::SquareMatrix4 orbitFitCov;
+      /// Beam bunch covariance
+      Acts::SquareMatrix4 orbitBeamBunchCov;
+      /// Orbit covariance due to the alignment fit uncertainty
+      Acts::SquareMatrix4 orbitAlignmentFitCov;
+      /// Orbit covariance due to gradient-dependent mismodeling
+      Acts::SquareMatrix4 orbitGradientSystematicCov;
+      /// Orbit covariance due to the alignment sample uncertainty
+      Acts::SquareMatrix4 orbitAlignmentSampleCov;
+      /// Beam energy
+      double beamEnergy;
+      /// Positron energy estimate
+      double positronEnergyEst;
+    };
+
+    /// @brief IP measurement
+    struct Result {
+      /// Measurement in the local frame
+      Acts::ActsVector<ExtendedLocalSize> measLoc;
+      /// Measurement in the global frame
+      Acts::ActsVector<ExtendedGlobalSize> measGlob;
+      /// Measurement covariance
+      Acts::SquareMatrix4 measCov;
+    };
+
+    virtual ~IIPMeasurementBuilder() = default;
+
+    /// @brief construct the IP measurement
+    ///
+    /// @param pars orbit data at the reference surface
+    ///
+    /// @return IP measurement
+    virtual Result getIPMeasurement(const InputParameters& pars) = 0;
+  };
+
   /// @brief The nested configuration struct
   struct Config {
     /// Collection with the detector measurement data
@@ -81,6 +127,10 @@ class E320RootDataReader : public IReader {
         surfaceMap;
     /// Backwards propagation flag
     bool backwards;
+    /// Beam energy
+    double beamEnergy;
+    /// IP measurement builder
+    std::shared_ptr<IIPMeasurementBuilder> ipMeasurementBuilder;
   };
 
   E320RootDataReader(const E320RootDataReader&) = delete;

@@ -10,6 +10,7 @@
 #include "TrackingPipeline/EventData/ClusterMatrix.hpp"
 #include "TrackingPipeline/EventData/SimpleSourceLink.hpp"
 #include "TrackingPipeline/Infrastructure/ProcessCode.hpp"
+#include "TrackingPipeline/MagneticField/E320MagneticFieldStore.hpp"
 
 E320::E320RootDataReader::E320RootDataReader(const Config& config,
                                              Acts::Logging::Level level)
@@ -268,6 +269,9 @@ ProcessCode E320::E320RootDataReader::read(const AlgorithmContext& ctx) {
         m_orbitReferenceSurfaceGeoId.sensitive() > m_cfg.maxGeoId) {
       continue;
     }
+    if (m_cfg.ipMeasurementBuilder == nullptr) {
+      throw std::runtime_error("Missing IP measurement builder");
+    }
     // Include the orbit measurement
     const auto* orbitRefSurface =
         m_cfg.surfaceMap.at(m_orbitReferenceSurfaceGeoId);
@@ -297,31 +301,45 @@ ProcessCode E320::E320RootDataReader::read(const AlgorithmContext& ctx) {
         orbitHitGlobal.x(), orbitHitGlobal.y(), orbitHitGlobal.z(),
         onSurfaceDirection.X(), onSurfaceDirection.Y(), onSurfaceDirection.Z());
 
-    Acts::SquareMatrix4 orbitFitCov = Acts::SquareMatrix4::Zero();
-    Acts::SquareMatrix4 orbitBeamBunchCov = Acts::SquareMatrix4::Zero();
-    Acts::SquareMatrix4 orbitAlignmentCov = Acts::SquareMatrix4::Zero();
-    Acts::SquareMatrix4 orbitGradientCov = Acts::SquareMatrix4::Zero();
-    Acts::SquareMatrix4 orbitAlignmentSampleCov = Acts::SquareMatrix4::Zero();
+    IIPMeasurementBuilder::InputParameters ipPars;
+    ipPars.orbitMeasLoc = measLoc;
+    ipPars.orbitMeasGlob = measGlob;
+    ipPars.beamEnergy = m_cfg.beamEnergy;
+
+    // Quad triplet focusing energy as the positron energy estimate
+    ipPars.positronEnergyEst = goInst.quadTripletFocusingEnergy;
+    if (ctx.magFieldContext.hasValue()) {
+      const auto& store = std::dynamic_pointer_cast<E320MagneticFieldStore>(
+          ctx.magFieldContext.get<std::shared_ptr<MagneticFieldStore>&>());
+      ipPars.positronEnergyEst = store->quadTripletFocusingEnergy;
+    }
     for (std::size_t n = 0; n < 4; n++) {
       for (std::size_t m = 0; m < 4; m++) {
-        orbitFitCov(n, m) = (*m_orbitReferenceCov)(n, m);
-        orbitBeamBunchCov(n, m) = (*m_orbitReferenceBeamBunchCov)(n, m);
-        orbitAlignmentCov(n, m) = (*m_orbitReferenceAlignmentCov)(n, m);
-        orbitGradientCov(n, m) = (*m_orbitReferenceGradientSystematicCov)(n, m);
-        orbitAlignmentSampleCov(n, m) =
+        ipPars.orbitFitCov(n, m) = (*m_orbitReferenceCov)(n, m);
+        ipPars.orbitBeamBunchCov(n, m) = (*m_orbitReferenceBeamBunchCov)(n, m);
+        ipPars.orbitAlignmentFitCov(n, m) =
+            (*m_orbitReferenceAlignmentCov)(n, m);
+        ipPars.orbitGradientSystematicCov(n, m) =
+            (*m_orbitReferenceGradientSystematicCov)(n, m);
+        ipPars.orbitAlignmentSampleCov(n, m) =
             (*m_orbitReferenceAlignmentSampleCov)(n, m);
       }
     }
-    Acts::SquareMatrix4 orbitMeasCov = orbitFitCov + orbitBeamBunchCov +
-                                       orbitAlignmentCov + orbitGradientCov +
-                                       orbitAlignmentSampleCov;
     if (m_cfg.backwards) {
       Acts::SquareMatrix4 backwardsJac =
           Acts::Vector4(1, 1, 1, -1).asDiagonal();
-      orbitMeasCov = backwardsJac * orbitMeasCov * backwardsJac.transpose();
+      for (auto* cov :
+           {&ipPars.orbitFitCov, &ipPars.orbitBeamBunchCov,
+            &ipPars.orbitAlignmentFitCov, &ipPars.orbitGradientSystematicCov,
+            &ipPars.orbitAlignmentSampleCov}) {
+        *cov = backwardsJac * (*cov) * backwardsJac.transpose();
+      }
     }
 
-    ExtendedSourceLink esl(measLoc, measGlob, orbitMeasCov,
+    IIPMeasurementBuilder::Result ipMeas =
+        m_cfg.ipMeasurementBuilder->getIPMeasurement(ipPars);
+
+    ExtendedSourceLink esl(ipMeas.measLoc, ipMeas.measGlob, ipMeas.measCov,
                            m_orbitReferenceSurfaceGeoId, eventId,
                            sourceLinks.size(), m_cfg.backwards);
     constraintSourceLinkIndices.push_back(sourceLinks.size());
