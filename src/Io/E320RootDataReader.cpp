@@ -184,6 +184,10 @@ ProcessCode E320::E320RootDataReader::read(const AlgorithmContext& ctx) {
   for (auto entry = std::get<1>(*it); entry < std::get<2>(*it); entry++) {
     m_tree->GetEntry(entry);
 
+    if (m_eventId % 40 != 0) {
+      continue;
+    }
+
     eventMetaData = EventMetaData{.eudaqTrgN = m_detEvent->trgN,
                                   .eudaqDAQNumber = m_detEvent->runNumber,
                                   .eudaqRunStartTs = m_detEvent->tsBegin,
@@ -309,7 +313,7 @@ ProcessCode E320::E320RootDataReader::read(const AlgorithmContext& ctx) {
       }
     }
     Acts::SquareMatrix4 orbitMeasCov = orbitFitCov + orbitBeamBunchCov +
-                                       orbitGradientCov +
+                                       orbitAlignmentCov + orbitGradientCov +
                                        orbitAlignmentSampleCov;
     if (m_cfg.backwards) {
       Acts::SquareMatrix4 backwardsJac =
