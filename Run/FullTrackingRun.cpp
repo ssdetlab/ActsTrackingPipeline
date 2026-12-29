@@ -356,6 +356,19 @@ int main() {
   readerCfg.backwards = getEntryBool("E320RootDataReader", "backwards");
   readerCfg.beamEnergy =
       getEntryDouble("E320RootDataReader", "beamEnergy") * 1_GeV;
+
+  // IP measurement builder
+  E320::AlFoilPairProductionMeasurementBuilder::Config
+      ipMeasurementBuilderCfg{};
+  ipMeasurementBuilderCfg.foilThickness =
+      getEntryDouble("AlFoilPairProductionMeasurementBuilder",
+                     "foilThickness") *
+      1_mm;
+  ipMeasurementBuilderCfg.positronEnergyRelHalfWidth = getEntryDouble(
+      "AlFoilPairProductionMeasurementBuilder", "positronEnergyRelHalfWidth");
+  readerCfg.ipMeasurementBuilder =
+      std::make_shared<E320::AlFoilPairProductionMeasurementBuilder>(
+          ipMeasurementBuilderCfg);
   // readerCfg.minGeoId = goInst.tcParameters.front().geoId;
   readerCfg.minGeoId = goInst.ipSurfaceParameters.geoId;
   readerCfg.maxGeoId = goInst.tcParameters.back().geoId;
