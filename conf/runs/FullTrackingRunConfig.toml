@@ -125,6 +125,15 @@ backwards = true
 # Beam energy [GeV]
 beamEnergy = 10
 
+[AlFoilPairProductionMeasurementBuilder]
+# Al foil thickness [mm]
+foilThickness = 0.1
+
+# Half-width of the uniform positron energy distribution
+# relative to the positron energy estimate (quad triplet
+# focusing energy)
+positronEnergyRelHalfWidth = 0.25
+
 [E320TrackParametersEstimator]
 # Number of GX2 fit iterations
 nIterations = 2

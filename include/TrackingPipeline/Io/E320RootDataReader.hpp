@@ -242,4 +242,42 @@ class E320RootDataReader : public IReader {
   ULong64_t m_eventId = 0;
 };
 
+/// @brief IP measurement for the positrons produced in the Al foil
+/// by bremsstrahlung followed by the photon conversion
+///
+/// The measurement is the beam orbit measurement. The covariance is
+/// the orbit covariance plus the angular spread of the positron
+/// production: the bremsstrahlung and pair opening angles and the
+/// multiple scattering of the beam electron and the positron in the
+/// foil. The positron energy is marginalized over a uniform distribution
+/// around the positron energy estimate.
+class AlFoilPairProductionMeasurementBuilder
+    : public E320RootDataReader::IIPMeasurementBuilder {
+ public:
+  /// @brief The nested configuration struct
+  struct Config {
+    /// Foil thickness
+    double foilThickness;
+    /// Half-width of the uniform positron energy distribution
+    /// relative to the positron energy estimate
+    double positronEnergyRelHalfWidth;
+  };
+
+  /// @brief Constructor
+  ///
+  /// @param config configuration struct
+  explicit AlFoilPairProductionMeasurementBuilder(const Config& config);
+
+  /// @brief construct the IP measurement
+  ///
+  /// @param pars orbit data at the reference surface
+  ///
+  /// @return IP measurement
+  Result getIPMeasurement(const InputParameters& pars) override;
+
+ private:
+  /// Configuration
+  Config m_cfg;
+};
+
 }  // namespace E320

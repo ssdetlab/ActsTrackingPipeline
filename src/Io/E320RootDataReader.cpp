@@ -1,8 +1,11 @@
 #include "TrackingPipeline/Io/E320RootDataReader.hpp"
 
 #include "Acts/Definitions/Algebra.hpp"
+#include "Acts/Definitions/Units.hpp"
+#include "Acts/EventData/ParticleHypothesis.hpp"
 #include "Acts/EventData/SourceLink.hpp"
 
+#include <cmath>
 #include <cstddef>
 #include <memory>
 #include <stdexcept>
@@ -126,6 +129,11 @@ E320::E320RootDataReader::E320RootDataReader(const Config& config,
                 {3265, goInst.bpm2Parameters.geoId},
                 {3315, goInst.bpm3Parameters.geoId}};
   m_orbitReferenceSurfaceGeoId.setSensitive(goInst.ipSurfaceParameters.geoId);
+  if (m_orbitReferenceSurfaceGeoId.sensitive() >= m_cfg.minGeoId &&
+      m_orbitReferenceSurfaceGeoId.sensitive() <= m_cfg.maxGeoId &&
+      m_cfg.ipMeasurementBuilder == nullptr) {
+    throw std::invalid_argument("Missing IP measurement builder");
+  }
 
   // Initialize measurement error map
   m_allpixErrors = goInst.allpixErrors;
@@ -269,9 +277,6 @@ ProcessCode E320::E320RootDataReader::read(const AlgorithmContext& ctx) {
         m_orbitReferenceSurfaceGeoId.sensitive() > m_cfg.maxGeoId) {
       continue;
     }
-    if (m_cfg.ipMeasurementBuilder == nullptr) {
-      throw std::runtime_error("Missing IP measurement builder");
-    }
     // Include the orbit measurement
     const auto* orbitRefSurface =
         m_cfg.surfaceMap.at(m_orbitReferenceSurfaceGeoId);
@@ -325,19 +330,13 @@ ProcessCode E320::E320RootDataReader::read(const AlgorithmContext& ctx) {
             (*m_orbitReferenceAlignmentSampleCov)(n, m);
       }
     }
+    IIPMeasurementBuilder::Result ipMeas =
+        m_cfg.ipMeasurementBuilder->getIPMeasurement(ipPars);
     if (m_cfg.backwards) {
       Acts::SquareMatrix4 backwardsJac =
           Acts::Vector4(1, 1, 1, -1).asDiagonal();
-      for (auto* cov :
-           {&ipPars.orbitFitCov, &ipPars.orbitBeamBunchCov,
-            &ipPars.orbitAlignmentFitCov, &ipPars.orbitGradientSystematicCov,
-            &ipPars.orbitAlignmentSampleCov}) {
-        *cov = backwardsJac * (*cov) * backwardsJac.transpose();
-      }
+      ipMeas.measCov = backwardsJac * ipMeas.measCov * backwardsJac.transpose();
     }
-
-    IIPMeasurementBuilder::Result ipMeas =
-        m_cfg.ipMeasurementBuilder->getIPMeasurement(ipPars);
 
     ExtendedSourceLink esl(ipMeas.measLoc, ipMeas.measGlob, ipMeas.measCov,
                            m_orbitReferenceSurfaceGeoId, eventId,
@@ -360,4 +359,79 @@ ProcessCode E320::E320RootDataReader::read(const AlgorithmContext& ctx) {
 
   // Return success flag
   return ProcessCode::SUCCESS;
+}
+
+E320::AlFoilPairProductionMeasurementBuilder::
+    AlFoilPairProductionMeasurementBuilder(const Config& config)
+    : m_cfg(config) {
+  if (m_cfg.foilThickness <= 0) {
+    throw std::invalid_argument("Non-positive foil thickness");
+  }
+  if (m_cfg.positronEnergyRelHalfWidth < 0 ||
+      m_cfg.positronEnergyRelHalfWidth >= 1) {
+    throw std::invalid_argument(
+        "Relative positron energy half-width outside of [0, 1)");
+  }
+}
+
+E320::E320RootDataReader::IIPMeasurementBuilder::Result
+E320::AlFoilPairProductionMeasurementBuilder::getIPMeasurement(
+    const InputParameters& pars) {
+  using namespace Acts::UnitLiterals;
+
+  // Al radiation length (PDG Atomic and Nuclear Properties)
+  constexpr double alRadiationLength = 88.97_mm;
+
+  // Emission angle scale of G4ModifiedTsai: per-plane variance
+  // of the emission angle is (a1 m / E)^2
+  constexpr double tsaiA1 = 1.6;
+
+  // Highland formula scale (PDG Passage of particles through matter)
+  constexpr double highlandScale = 13.6_MeV;
+  constexpr double highlandLogCoef = 0.038;
+
+  double electronMass = Acts::ParticleHypothesis::electron().mass();
+
+  // <1/E^2> of the positron energy uniformly distributed
+  // in [E (1 - r), E (1 + r)]
+  double positronEnergyMin =
+      pars.positronEnergyEst * (1 - m_cfg.positronEnergyRelHalfWidth);
+  double positronEnergyMax =
+      pars.positronEnergyEst * (1 + m_cfg.positronEnergyRelHalfWidth);
+  double invPositronEnergy2 = 1 / (positronEnergyMin * positronEnergyMax);
+
+  double invBeamEnergy2 = 1 / (pars.beamEnergy * pars.beamEnergy);
+
+  // Bremsstrahlung (beam energy) and pair opening (positron energy) angles
+  double emissionScale2 = tsaiA1 * tsaiA1 * electronMass * electronMass;
+
+  // Multiple scattering of the beam electron before the bremsstrahlung
+  // and of the positron after the conversion, both over the mean path
+  // of foilThickness / 3
+  double foilRadLengths = m_cfg.foilThickness / alRadiationLength;
+  double highlandFactor =
+      highlandScale * (1 + highlandLogCoef * std::log(foilRadLengths));
+  double scatteringScale2 =
+      highlandFactor * highlandFactor * foilRadLengths / 3;
+
+  // Per-plane angular variance
+  double angleVar = (emissionScale2 + scatteringScale2) *
+                    (invPositronEnergy2 + invBeamEnergy2);
+
+  // Transverse angles to the bound angles
+  double sinTheta = std::sin(pars.orbitMeasLoc[Acts::eBoundTheta]);
+  Acts::SquareMatrix4 processCov = Acts::SquareMatrix4::Zero();
+  processCov(Acts::eBoundPhi, Acts::eBoundPhi) =
+      angleVar / (sinTheta * sinTheta);
+  processCov(Acts::eBoundTheta, Acts::eBoundTheta) = angleVar;
+
+  Acts::SquareMatrix4 orbitMeasCov =
+      pars.orbitFitCov + pars.orbitBeamBunchCov + pars.orbitAlignmentFitCov +
+      pars.orbitGradientSystematicCov + pars.orbitAlignmentSampleCov;
+
+  Result result;
+  result.measLoc = pars.orbitMeasLoc;
+  result.measGlob = pars.orbitMeasGlob;
+  result.measCov = orbitMeasCov + processCov;
+  return result;
 }
